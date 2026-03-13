@@ -1,0 +1,11 @@
+P:\programar\SoftwareHosteleria\src\Domain\bin\Debug\net9.0\SoftwareHosteleria.Domain.deps.json
+P:\programar\SoftwareHosteleria\src\Domain\bin\Debug\net9.0\SoftwareHosteleria.Domain.dll
+P:\programar\SoftwareHosteleria\src\Domain\bin\Debug\net9.0\SoftwareHosteleria.Domain.pdb
+P:\programar\SoftwareHosteleria\src\Domain\obj\Debug\net9.0\SoftwareHosteleria.Domain.GeneratedMSBuildEditorConfig.editorconfig
+P:\programar\SoftwareHosteleria\src\Domain\obj\Debug\net9.0\SoftwareHosteleria.Domain.AssemblyInfoInputs.cache
+P:\programar\SoftwareHosteleria\src\Domain\obj\Debug\net9.0\SoftwareHosteleria.Domain.AssemblyInfo.cs
+P:\programar\SoftwareHosteleria\src\Domain\obj\Debug\net9.0\SoftwareHosteleria.Domain.csproj.CoreCompileInputs.cache
+P:\programar\SoftwareHosteleria\src\Domain\obj\Debug\net9.0\SoftwareHosteleria.Domain.dll
+P:\programar\SoftwareHosteleria\src\Domain\obj\Debug\net9.0\refint\SoftwareHosteleria.Domain.dll
+P:\programar\SoftwareHosteleria\src\Domain\obj\Debug\net9.0\SoftwareHosteleria.Domain.pdb
+P:\programar\SoftwareHosteleria\src\Domain\obj\Debug\net9.0\ref\SoftwareHosteleria.Domain.dll

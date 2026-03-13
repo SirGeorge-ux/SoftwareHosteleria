@@ -1,0 +1,12 @@
+version: '3.8'
+services:
+  db_hosteleria:
+    image: postgres:latest
+    container_name: postgres_tpv_aislado
+    environment:
+      POSTGRES_USER: admin_tpv
+      POSTGRES_PASSWORD: password_tpv_seguro
+      POSTGRES_DB: hosteleria_db_aislada
+    ports:
+      # El formato es "Puerto_de_tu_PC : Puerto_interno_del_contenedor"
+      - "5433:5432"
