@@ -1,0 +1,15 @@
+P:\programar\SoftwareHosteleriaV2\src\Application\bin\Debug\net9.0\SoftwareHosteleria.Application.deps.json
+P:\programar\SoftwareHosteleriaV2\src\Application\bin\Debug\net9.0\SoftwareHosteleria.Application.dll
+P:\programar\SoftwareHosteleriaV2\src\Application\bin\Debug\net9.0\SoftwareHosteleria.Application.pdb
+P:\programar\SoftwareHosteleriaV2\src\Application\bin\Debug\net9.0\SoftwareHosteleria.Domain.dll
+P:\programar\SoftwareHosteleriaV2\src\Application\bin\Debug\net9.0\SoftwareHosteleria.Domain.pdb
+P:\programar\SoftwareHosteleriaV2\src\Application\obj\Debug\net9.0\SoftwareHosteleria.Application.csproj.AssemblyReference.cache
+P:\programar\SoftwareHosteleriaV2\src\Application\obj\Debug\net9.0\SoftwareHosteleria.Application.GeneratedMSBuildEditorConfig.editorconfig
+P:\programar\SoftwareHosteleriaV2\src\Application\obj\Debug\net9.0\SoftwareHosteleria.Application.AssemblyInfoInputs.cache
+P:\programar\SoftwareHosteleriaV2\src\Application\obj\Debug\net9.0\SoftwareHosteleria.Application.AssemblyInfo.cs
+P:\programar\SoftwareHosteleriaV2\src\Application\obj\Debug\net9.0\SoftwareHosteleria.Application.csproj.CoreCompileInputs.cache
+P:\programar\SoftwareHosteleriaV2\src\Application\obj\Debug\net9.0\Software.96ADA652.Up2Date
+P:\programar\SoftwareHosteleriaV2\src\Application\obj\Debug\net9.0\SoftwareHosteleria.Application.dll
+P:\programar\SoftwareHosteleriaV2\src\Application\obj\Debug\net9.0\refint\SoftwareHosteleria.Application.dll
+P:\programar\SoftwareHosteleriaV2\src\Application\obj\Debug\net9.0\SoftwareHosteleria.Application.pdb
+P:\programar\SoftwareHosteleriaV2\src\Application\obj\Debug\net9.0\ref\SoftwareHosteleria.Application.dll

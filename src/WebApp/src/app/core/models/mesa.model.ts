@@ -1,0 +1,70 @@
+import { EstadoMesa, MetodoPago } from './producto.model';
+
+export interface Mesa {
+  id: string;
+  numero: number;
+  nombre: string | null;
+  estado: EstadoMesa;
+  comensales: number;
+  horaApertura: string | null;
+  nombreEmpleado: string | null;
+  totalActual: number;
+  totalItems: number;
+  isGhostMode: boolean;
+}
+
+export interface MesaDetalle {
+  id: string;
+  numero: number;
+  nombre: string | null;
+  estado: EstadoMesa;
+  comensales: number;
+  horaApertura: string | null;
+  nombreEmpleado: string | null;
+  items: PedidoItem[];
+  total: number;
+  isGhostMode: boolean;
+}
+
+export interface PedidoItem {
+  id: string;
+  productoId: string;
+  nombreProducto: string;
+  cantidad: number;
+  precioUnitario: number;
+  subtotal: number;
+  enviadoACocina: boolean;
+  esInvitacion: boolean;
+  notas: string | null;
+  horaPedido: string;
+}
+
+export interface AbrirMesaRequest {
+  numero: number;
+  comensales: number;
+  codigoComando?: string;
+  empleadoId?: string;
+}
+
+export interface AgregarProductoRequest {
+  mesaId: string;
+  productoId: string;
+  cantidad?: number;
+  notas?: string;
+  esInvitacion?: boolean;
+}
+
+export interface FacturarMesaRequest {
+  mesaId: string;
+  metodoPago: MetodoPago;
+  comensales: number;
+  codigoComando?: string;
+}
+
+export interface TicketDto {
+  id: string;
+  numeroCorrelativo: number;
+  total: number;
+  hashVeriFactu: string;
+}
+

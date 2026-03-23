@@ -1,0 +1,41 @@
+* Host localhost:5017 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+
+  0      0   0      0   0      0      0      0                              0*   Trying [::1]:5017...
+* Established connection to localhost (::1 port 5017) from ::1 port 49778 
+* using HTTP/1.x
+> GET /api/productos/catalogo HTTP/1.1
+
+> Host: localhost:5017
+
+> User-Agent: curl/8.18.0
+
+> Accept: */*
+
+> X-Tenant-Id: 11111111-1111-1111-1111-111111111111
+
+> 
+
+* Request completely sent off
+< HTTP/1.1 200 OK
+
+< Content-Type: application/json; charset=utf-8
+
+< Date: Fri, 20 Mar 2026 10:27:49 GMT
+
+< Server: Kestrel
+
+< Transfer-Encoding: chunked
+
+< 
+
+{ [12 bytes data]
+
+100      2   0      2   0      0    203      0                              0
+100      2   0      2   0      0    201      0                              0
+100      2   0      2   0      0    200      0                              0
+* Connection #0 to host localhost:5017 left intact
+[]

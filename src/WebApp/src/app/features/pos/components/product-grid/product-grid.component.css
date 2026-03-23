@@ -1,0 +1,166 @@
+/* ═══════════════════════════════════════════════
+   Product Grid — Categorías + Productos
+   ═══════════════════════════════════════════════ */
+
+:host {
+  display: block;
+}
+
+/* ─── Grid de Categorías ─────────────────── */
+.categories-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.category-section {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-secondary);
+}
+
+/* ─── Category Header ────────────────────── */
+.category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-xs) var(--spacing-md);
+  color: #fff;
+}
+
+.category-name {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.category-count {
+  font-size: var(--font-size-2xs);
+  background: rgba(255, 255, 255, 0.2);
+  padding: 1px var(--spacing-xs);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ─── Products Grid ──────────────────────── */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--spacing-2xs);
+  padding: var(--spacing-xs);
+}
+
+/* ─── Product Button ─────────────────────── */
+.product-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 62px;
+  padding: var(--spacing-xs) var(--spacing-2xs);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  transition: all var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+.product-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--cat-color, var(--color-brand-primary));
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.product-btn:hover {
+  background: var(--color-bg-hover);
+  border-color: var(--cat-color, var(--color-brand-primary));
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.product-btn:hover::before {
+  opacity: 1;
+}
+
+.product-btn:active {
+  transform: translateY(0);
+  background: var(--color-bg-active);
+}
+
+.product-name {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+  max-width: 100%;
+  line-height: 1.3;
+}
+
+.product-price {
+  font-size: var(--font-size-2xs);
+  color: var(--color-brand-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ─── More Button ────────────────────────── */
+.more-btn {
+  background: linear-gradient(135deg, var(--color-bg-surface), var(--color-bg-elevated));
+  border-style: dashed;
+}
+
+.more-btn .product-name {
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-muted);
+}
+
+.more-icon {
+  font-size: var(--font-size-md);
+  color: var(--color-brand-primary);
+}
+
+/* ─── Loading Skeleton ───────────────────── */
+.grid-loading {
+  padding: var(--spacing-sm);
+}
+
+.loading-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.skeleton-section {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-default);
+}
+
+.skeleton-header {
+  height: 32px;
+  background: var(--color-bg-hover);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.skeleton-buttons {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--spacing-2xs);
+  padding: var(--spacing-xs);
+}
+
+.skeleton-btn {
+  height: 62px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  animation: pulse 1.5s ease-in-out infinite;
+}

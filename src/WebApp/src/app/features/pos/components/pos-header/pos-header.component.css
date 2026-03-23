@@ -1,0 +1,242 @@
+/* ═══════════════════════════════════════════════
+   POS Header
+   ═══════════════════════════════════════════════ */
+
+:host {
+  display: block;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  height: var(--pos-header-height);
+  padding: 0 var(--spacing-md);
+  background: var(--color-bg-secondary);
+  border-bottom: 1px solid var(--color-border-default);
+  position: relative;
+}
+
+.header-section {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+/* ─── Mesa Selector ──────────────────────── */
+.mesa-selector {
+  position: relative;
+}
+
+.mesa-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  transition: all var(--transition-fast);
+  font-size: var(--font-size-sm);
+}
+
+.mesa-btn:hover, .mesa-btn.active {
+  background: var(--color-bg-hover);
+  border-color: var(--color-brand-primary);
+}
+
+.mesa-icon { font-size: var(--font-size-md); }
+.mesa-label { font-weight: var(--font-weight-semibold); }
+.chevron { font-size: var(--font-size-2xs); opacity: 0.5; }
+
+.mesa-estado {
+  font-size: var(--font-size-2xs);
+  padding: 1px var(--spacing-xs);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.mesa-estado.estado-ocupada   { background: var(--color-brand-success); color: #fff; }
+.mesa-estado.estado-pendientecobro { background: var(--color-brand-warning); color: #000; }
+.mesa-estado.estado-cerrada   { background: var(--color-brand-danger); color: #fff; }
+
+/* ─── Dropdown ───────────────────────────── */
+.mesa-dropdown {
+  position: absolute;
+  top: calc(100% + var(--spacing-xs));
+  left: 0;
+  z-index: var(--z-dropdown);
+  min-width: 420px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.dropdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.close-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-xs);
+  transition: background var(--transition-fast);
+}
+
+.close-btn:hover {
+  background: var(--color-bg-hover);
+}
+
+.mesa-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm);
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.mesa-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--spacing-xs) var(--spacing-2xs);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-default);
+  transition: all var(--transition-fast);
+  min-height: 56px;
+  justify-content: center;
+}
+
+.mesa-cell:hover {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-md);
+}
+
+.mesa-cell.selected {
+  border-color: var(--color-brand-primary);
+  box-shadow: var(--shadow-glow);
+}
+
+.mesa-num {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-md);
+}
+
+.mesa-name {
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-muted);
+  max-width: 70px;
+}
+
+.mesa-total {
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-brand-accent);
+}
+
+/* ─── Estado Colors ──────────────────────── */
+.estado-bg-libre      { background: var(--color-bg-surface); }
+.estado-bg-ocupada    { background: rgba(0, 184, 148, 0.15); border-color: rgba(0, 184, 148, 0.3); }
+.estado-bg-pendientecobro { background: rgba(253, 203, 110, 0.15); border-color: rgba(253, 203, 110, 0.3); }
+.estado-bg-cerrada    { background: rgba(225, 112, 85, 0.15); border-color: rgba(225, 112, 85, 0.3); }
+
+/* ─── Header Tags & Actions ──────────────── */
+.header-tag {
+  font-size: var(--font-size-xs);
+  padding: var(--spacing-2xs) var(--spacing-sm);
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-default);
+}
+
+.client-info {
+  margin-left: auto;
+}
+
+.header-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.header-value {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.header-actions {
+  gap: var(--spacing-2xs);
+}
+
+.header-action-btn {
+  font-size: var(--font-size-xs);
+  padding: var(--spacing-2xs) var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  transition: all var(--transition-fast);
+  font-weight: var(--font-weight-medium);
+}
+
+.header-action-btn:hover {
+  background: var(--color-bg-hover);
+}
+
+.header-action-btn.accent {
+  background: var(--color-brand-danger);
+  color: var(--color-text-on-brand);
+  border-color: transparent;
+}
+
+.header-action-btn.accent:hover {
+  opacity: 0.85;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-dropdown) - 1);
+  background: transparent;
+}
+
+/* ─── License Status Indicator ──────────────────────── */
+.license-status {
+  margin-left: var(--spacing-md);
+}
+
+.indicator {
+  font-size: var(--font-size-2xs);
+  padding: 2px var(--spacing-xs);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: var(--color-bg-hover);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-default);
+}
+
+.indicator.active {
+  background: rgba(0, 184, 148, 0.15);
+  color: var(--color-brand-success);
+  border-color: rgba(0, 184, 148, 0.3);
+}
+
+.indicator.locked {
+  background: rgba(225, 112, 85, 0.15);
+  color: var(--color-brand-danger);
+  border-color: rgba(225, 112, 85, 0.3);
+}
