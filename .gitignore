@@ -1,0 +1,20 @@
+# Archivos Temporales de Pruebas y Errores
+test_*.txt
+ghost_test_output.txt
+error.html
+
+# Archivos de la Aplicación y Configuración
+logs/
+*.db
+
+# .NET Core
+bin/
+obj/
+*.user
+.vs/
+*.suo
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
