@@ -109,7 +109,7 @@ Actualmente, el proyecto se encuentra en una fase de estabilización arquitectó
 
 - **Backend:** Se han sentado con éxito las bases de la arquitectura hexagonal, el middleware `TenantMiddleware` para el particionamiento de datos, y el sistema de trazabilidad anti-fraude (Hashes en cascada en la entidad `Ticket`). Se acaba de implementar una solución estructurada de logs con **Serilog** y se encuentran depurando detalles en pruebas de integración (xUnit) respecto a dependencias externas.
 - **Microservicios (Go):** Preparado el `EncryptionService` listos para manejar los escenarios de conectividad en el borde.
-- **Frontend:** Angular 18 está inicializado y estructurado, en proceso de integración visual y solución de ajustes de hojas de estilo (CSS Cyberpunk y configuraciones en `angular.json`).
+- **Frontend:** Angular 18 está inicializado y estructurado, en proceso de integración visual y solución de ajustes de hojas de estilo (CSS acesible e intuitivo y configuraciones en `angular.json`).
 - **DevOps y Control de Calidad:** La prioridad más reciente es asentar las baterías de test de `App/Tests` para garantizar fiabilidad en la generación de logs, comprobaciones de tickets y operativa de Mesa (Test Error Logs).
 
-*Documento generado autómaticamente basados en las reglas de sistema (Regla I - VIII).*
+
