@@ -5,67 +5,101 @@ using SoftwareHosteleria.Application.Services;
 using SoftwareHosteleria.Infrastructure;
 using SoftwareHosteleria.Infrastructure.Persistence;
 using SoftwareHosteleria.Infrastructure.Seed;
+using Serilog;
+using Serilog.Events;
 
-var builder = WebApplication.CreateBuilder(args);
+// ─── Configuración Inicial de Serilog ────────────────────
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .WriteTo.File(
+        path: "logs/hosteleria-.log",
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 7,
+        outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
+    .CreateLogger();
 
-// ─── Servicios ──────────────────────────────────────────
+try
+{
+    Log.Information("[STARTUP] Iniciando Software Hosteleria V2...");
 
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
+    var builder = WebApplication.CreateBuilder(args);
+
+    // Usar Serilog como proveedor de logs
+    builder.Host.UseSerilog();
+
+    // ─── Servicios ──────────────────────────────────────────
+
+    builder.Services.AddControllers()
+        .AddJsonOptions(options =>
+        {
+            options.JsonSerializerOptions.Converters.Add(
+                new System.Text.Json.Serialization.JsonStringEnumConverter());
+        });
+
+    builder.Services.AddOpenApi();
+
+    // CORS para desarrollo con Angular (puerto 4200)
+    builder.Services.AddCors(options =>
     {
-        options.JsonSerializerOptions.Converters.Add(
-            new System.Text.Json.Serialization.JsonStringEnumConverter());
+        options.AddPolicy("DevCors", policy =>
+        {
+            policy.WithOrigins("http://localhost:4200", "http://localhost:4201", "http://localhost:4202")
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
+        });
     });
 
-builder.Services.AddOpenApi();
+    // Infrastructure DI (DbContext + Repos + Services)
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? "Data Source=hosteleria.db";
+    builder.Services.AddInfrastructure(connectionString);
 
-// CORS para desarrollo con Angular (puerto 4200)
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("DevCors", policy =>
+    var app = builder.Build();
+
+    // ─── Pipeline ───────────────────────────────────────────
+
+    if (app.Environment.IsDevelopment())
     {
-        policy.WithOrigins("http://localhost:4200", "http://localhost:4201", "http://localhost:4202")
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
-    });
-});
+        app.MapOpenApi();
 
-// Infrastructure DI (DbContext + Repos + Services)
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? "Data Source=hosteleria.db";
-builder.Services.AddInfrastructure(connectionString);
+        // Crear y migrar la base de datos en desarrollo
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await dbContext.Database.EnsureCreatedAsync();
+        await DatabaseSeeder.SeedAsync(app.Services);
+        
+        var cats = await dbContext.Categorias.IgnoreQueryFilters().CountAsync();
+        var prods = await dbContext.Productos.IgnoreQueryFilters().CountAsync();
+        var joinCount = await dbContext.ProductoCategorias.CountAsync();
+        Log.Information("[STARTUP] DB CHECK: Cats={Cats}, Prods={Prods}, JoinTable={JoinCount}", cats, prods, joinCount);
+    }
 
-var app = builder.Build();
+    app.UseCors("DevCors");
 
-// ─── Pipeline ───────────────────────────────────────────
+    // Middleware multi-tenant (extrae TenantId de los headers)
+    app.UseMiddleware<TenantMiddleware>();
 
-if (app.Environment.IsDevelopment())
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseHttpsRedirection();
+    }
+    app.UseAuthorization();
+    app.MapControllers();
+
+    app.Run();
+}
+catch (Exception ex)
 {
-    app.MapOpenApi();
-
-    // Crear y migrar la base de datos en desarrollo
-    using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    await dbContext.Database.EnsureCreatedAsync();
-    await DatabaseSeeder.SeedAsync(app.Services);
-    
-    var cats = await dbContext.Categorias.IgnoreQueryFilters().CountAsync();
-    var prods = await dbContext.Productos.IgnoreQueryFilters().CountAsync();
-    var joinCount = await dbContext.ProductoCategorias.CountAsync();
-    Console.WriteLine($"[STARTUP] DB CHECK: Cats={cats}, Prods={prods}, JoinTable={joinCount}");
+    Log.Fatal(ex, "[STARTUP] El servidor terminó inesperadamente.");
+}
+finally
+{
+    Log.CloseAndFlush();
 }
 
-app.UseCors("DevCors");
-
-// Middleware multi-tenant (extrae TenantId de los headers)
-app.UseMiddleware<TenantMiddleware>();
-
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHttpsRedirection();
-}
-app.UseAuthorization();
-app.MapControllers();
-
-app.Run();
+public partial class Program { }

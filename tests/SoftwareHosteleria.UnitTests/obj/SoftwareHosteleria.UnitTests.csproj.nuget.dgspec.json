@@ -1,0 +1,222 @@
+{
+  "format": 1,
+  "restore": {
+    "P:\\programar\\SoftwareHosteleriaV2\\tests\\SoftwareHosteleria.UnitTests\\SoftwareHosteleria.UnitTests.csproj": {}
+  },
+  "projects": {
+    "P:\\programar\\SoftwareHosteleriaV2\\src\\Application\\SoftwareHosteleria.Application.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "P:\\programar\\SoftwareHosteleriaV2\\src\\Application\\SoftwareHosteleria.Application.csproj",
+        "projectName": "SoftwareHosteleria.Application",
+        "projectPath": "P:\\programar\\SoftwareHosteleriaV2\\src\\Application\\SoftwareHosteleria.Application.csproj",
+        "packagesPath": "C:\\Users\\usuario\\.nuget\\packages\\",
+        "outputPath": "P:\\programar\\SoftwareHosteleriaV2\\src\\Application\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\usuario\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "P:\\programar\\SoftwareHosteleriaV2\\src\\Domain\\SoftwareHosteleria.Domain.csproj": {
+                "projectPath": "P:\\programar\\SoftwareHosteleriaV2\\src\\Domain\\SoftwareHosteleria.Domain.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.312/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "P:\\programar\\SoftwareHosteleriaV2\\src\\Domain\\SoftwareHosteleria.Domain.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "P:\\programar\\SoftwareHosteleriaV2\\src\\Domain\\SoftwareHosteleria.Domain.csproj",
+        "projectName": "SoftwareHosteleria.Domain",
+        "projectPath": "P:\\programar\\SoftwareHosteleriaV2\\src\\Domain\\SoftwareHosteleria.Domain.csproj",
+        "packagesPath": "C:\\Users\\usuario\\.nuget\\packages\\",
+        "outputPath": "P:\\programar\\SoftwareHosteleriaV2\\src\\Domain\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\usuario\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.312/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "P:\\programar\\SoftwareHosteleriaV2\\tests\\SoftwareHosteleria.UnitTests\\SoftwareHosteleria.UnitTests.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "P:\\programar\\SoftwareHosteleriaV2\\tests\\SoftwareHosteleria.UnitTests\\SoftwareHosteleria.UnitTests.csproj",
+        "projectName": "SoftwareHosteleria.UnitTests",
+        "projectPath": "P:\\programar\\SoftwareHosteleriaV2\\tests\\SoftwareHosteleria.UnitTests\\SoftwareHosteleria.UnitTests.csproj",
+        "packagesPath": "C:\\Users\\usuario\\.nuget\\packages\\",
+        "outputPath": "P:\\programar\\SoftwareHosteleriaV2\\tests\\SoftwareHosteleria.UnitTests\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\usuario\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "P:\\programar\\SoftwareHosteleriaV2\\src\\Application\\SoftwareHosteleria.Application.csproj": {
+                "projectPath": "P:\\programar\\SoftwareHosteleriaV2\\src\\Application\\SoftwareHosteleria.Application.csproj"
+              },
+              "P:\\programar\\SoftwareHosteleriaV2\\src\\Domain\\SoftwareHosteleria.Domain.csproj": {
+                "projectPath": "P:\\programar\\SoftwareHosteleriaV2\\src\\Domain\\SoftwareHosteleria.Domain.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "FluentAssertions": {
+              "target": "Package",
+              "version": "[8.9.0, )"
+            },
+            "Microsoft.NET.Test.Sdk": {
+              "target": "Package",
+              "version": "[17.12.0, )"
+            },
+            "NSubstitute": {
+              "target": "Package",
+              "version": "[5.3.0, )"
+            },
+            "coverlet.collector": {
+              "target": "Package",
+              "version": "[6.0.2, )"
+            },
+            "xunit": {
+              "target": "Package",
+              "version": "[2.9.2, )"
+            },
+            "xunit.runner.visualstudio": {
+              "target": "Package",
+              "version": "[2.8.2, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.312/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

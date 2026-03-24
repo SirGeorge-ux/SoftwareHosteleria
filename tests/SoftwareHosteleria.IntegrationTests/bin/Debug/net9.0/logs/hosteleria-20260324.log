@@ -1,0 +1,71 @@
+2026-03-24 09:35:01.801 +01:00 [INF] [STARTUP] Iniciando Software Hosteleria V2...
+2026-03-24 09:35:10.402 +01:00 [FTL] [STARTUP] El servidor terminó inesperadamente.
+StackExchange.Redis.RedisConnectionException: It was not possible to connect to the redis server(s). Error connecting right now. To allow this multiplexer to continue retrying until it's able to connect, use abortConnect=false in your connection string or AbortOnConnectFail=false; in your code.
+   at StackExchange.Redis.ConnectionMultiplexer.ConnectImpl(ConfigurationOptions configuration, TextWriter writer, Nullable`1 serverType, EndPointCollection endpoints) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 691
+   at StackExchange.Redis.ConnectionMultiplexer.Connect(ConfigurationOptions configuration, TextWriter log) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 663
+   at StackExchange.Redis.ConnectionMultiplexer.Connect(String configuration, TextWriter log) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 641
+   at SoftwareHosteleria.Infrastructure.Persistence.RedisGhostStorage..ctor(String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\Persistence\RedisGhostStorage.cs:line 16
+   at SoftwareHosteleria.Infrastructure.DependencyInjection.AddInfrastructure(IServiceCollection services, String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\DependencyInjection.cs:line 44
+   at Program.<Main>$(String[] args) in P:\programar\SoftwareHosteleriaV2\src\API\Program.cs:line 60
+2026-03-24 09:35:10.435 +01:00 [INF] [STARTUP] Iniciando Software Hosteleria V2...
+2026-03-24 09:35:10.445 +01:00 [FTL] [STARTUP] El servidor terminó inesperadamente.
+MongoDB.Bson.BsonSerializationException: There is already a serializer registered for type Guid.
+   at MongoDB.Bson.Serialization.BsonSerializerRegistry.RegisterSerializer(Type type, IBsonSerializer serializer)
+   at MongoDB.Bson.Serialization.BsonSerializer.RegisterSerializer(Type type, IBsonSerializer serializer)
+   at MongoDB.Bson.Serialization.BsonSerializer.RegisterSerializer[T](IBsonSerializer`1 serializer)
+   at SoftwareHosteleria.Infrastructure.DependencyInjection.AddInfrastructure(IServiceCollection services, String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\DependencyInjection.cs:line 25
+   at Program.<Main>$(String[] args) in P:\programar\SoftwareHosteleriaV2\src\API\Program.cs:line 60
+2026-03-24 09:35:28.352 +01:00 [INF] [STARTUP] Iniciando Software Hosteleria V2...
+2026-03-24 09:35:36.692 +01:00 [FTL] [STARTUP] El servidor terminó inesperadamente.
+StackExchange.Redis.RedisConnectionException: It was not possible to connect to the redis server(s). Error connecting right now. To allow this multiplexer to continue retrying until it's able to connect, use abortConnect=false in your connection string or AbortOnConnectFail=false; in your code.
+   at StackExchange.Redis.ConnectionMultiplexer.ConnectImpl(ConfigurationOptions configuration, TextWriter writer, Nullable`1 serverType, EndPointCollection endpoints) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 691
+   at StackExchange.Redis.ConnectionMultiplexer.Connect(ConfigurationOptions configuration, TextWriter log) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 663
+   at StackExchange.Redis.ConnectionMultiplexer.Connect(String configuration, TextWriter log) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 641
+   at SoftwareHosteleria.Infrastructure.Persistence.RedisGhostStorage..ctor(String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\Persistence\RedisGhostStorage.cs:line 16
+   at SoftwareHosteleria.Infrastructure.DependencyInjection.AddInfrastructure(IServiceCollection services, String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\DependencyInjection.cs:line 44
+   at Program.<Main>$(String[] args) in P:\programar\SoftwareHosteleriaV2\src\API\Program.cs:line 60
+2026-03-24 09:35:36.709 +01:00 [INF] [STARTUP] Iniciando Software Hosteleria V2...
+2026-03-24 09:35:36.717 +01:00 [FTL] [STARTUP] El servidor terminó inesperadamente.
+MongoDB.Bson.BsonSerializationException: There is already a serializer registered for type Guid.
+   at MongoDB.Bson.Serialization.BsonSerializerRegistry.RegisterSerializer(Type type, IBsonSerializer serializer)
+   at MongoDB.Bson.Serialization.BsonSerializer.RegisterSerializer(Type type, IBsonSerializer serializer)
+   at MongoDB.Bson.Serialization.BsonSerializer.RegisterSerializer[T](IBsonSerializer`1 serializer)
+   at SoftwareHosteleria.Infrastructure.DependencyInjection.AddInfrastructure(IServiceCollection services, String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\DependencyInjection.cs:line 25
+   at Program.<Main>$(String[] args) in P:\programar\SoftwareHosteleriaV2\src\API\Program.cs:line 60
+2026-03-24 09:35:46.330 +01:00 [INF] [STARTUP] Iniciando Software Hosteleria V2...
+2026-03-24 09:35:54.557 +01:00 [FTL] [STARTUP] El servidor terminó inesperadamente.
+StackExchange.Redis.RedisConnectionException: It was not possible to connect to the redis server(s). Error connecting right now. To allow this multiplexer to continue retrying until it's able to connect, use abortConnect=false in your connection string or AbortOnConnectFail=false; in your code.
+   at StackExchange.Redis.ConnectionMultiplexer.ConnectImpl(ConfigurationOptions configuration, TextWriter writer, Nullable`1 serverType, EndPointCollection endpoints) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 691
+   at StackExchange.Redis.ConnectionMultiplexer.Connect(ConfigurationOptions configuration, TextWriter log) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 663
+   at StackExchange.Redis.ConnectionMultiplexer.Connect(String configuration, TextWriter log) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 641
+   at SoftwareHosteleria.Infrastructure.Persistence.RedisGhostStorage..ctor(String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\Persistence\RedisGhostStorage.cs:line 16
+   at SoftwareHosteleria.Infrastructure.DependencyInjection.AddInfrastructure(IServiceCollection services, String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\DependencyInjection.cs:line 44
+   at Program.<Main>$(String[] args) in P:\programar\SoftwareHosteleriaV2\src\API\Program.cs:line 60
+2026-03-24 09:35:54.575 +01:00 [INF] [STARTUP] Iniciando Software Hosteleria V2...
+2026-03-24 09:35:54.584 +01:00 [FTL] [STARTUP] El servidor terminó inesperadamente.
+MongoDB.Bson.BsonSerializationException: There is already a serializer registered for type Guid.
+   at MongoDB.Bson.Serialization.BsonSerializerRegistry.RegisterSerializer(Type type, IBsonSerializer serializer)
+   at MongoDB.Bson.Serialization.BsonSerializer.RegisterSerializer(Type type, IBsonSerializer serializer)
+   at MongoDB.Bson.Serialization.BsonSerializer.RegisterSerializer[T](IBsonSerializer`1 serializer)
+   at SoftwareHosteleria.Infrastructure.DependencyInjection.AddInfrastructure(IServiceCollection services, String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\DependencyInjection.cs:line 25
+   at Program.<Main>$(String[] args) in P:\programar\SoftwareHosteleriaV2\src\API\Program.cs:line 60
+2026-03-24 09:36:51.475 +01:00 [INF] [STARTUP] Iniciando Software Hosteleria V2...
+2026-03-24 09:37:04.803 +01:00 [FTL] [STARTUP] El servidor terminó inesperadamente.
+StackExchange.Redis.RedisConnectionException: It was not possible to connect to the redis server(s). Error connecting right now. To allow this multiplexer to continue retrying until it's able to connect, use abortConnect=false in your connection string or AbortOnConnectFail=false; in your code.
+   at StackExchange.Redis.ConnectionMultiplexer.ConnectImpl(ConfigurationOptions configuration, TextWriter writer, Nullable`1 serverType, EndPointCollection endpoints) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 691
+   at StackExchange.Redis.ConnectionMultiplexer.Connect(ConfigurationOptions configuration, TextWriter log) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 663
+   at StackExchange.Redis.ConnectionMultiplexer.Connect(String configuration, TextWriter log) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 641
+   at SoftwareHosteleria.Infrastructure.Persistence.RedisGhostStorage..ctor(String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\Persistence\RedisGhostStorage.cs:line 16
+   at SoftwareHosteleria.Infrastructure.DependencyInjection.AddInfrastructure(IServiceCollection services, String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\DependencyInjection.cs:line 54
+   at Program.<Main>$(String[] args) in P:\programar\SoftwareHosteleriaV2\src\API\Program.cs:line 60
+2026-03-24 09:37:04.819 +01:00 [INF] [STARTUP] Iniciando Software Hosteleria V2...
+2026-03-24 09:37:17.129 +01:00 [FTL] [STARTUP] El servidor terminó inesperadamente.
+StackExchange.Redis.RedisConnectionException: It was not possible to connect to the redis server(s). Error connecting right now. To allow this multiplexer to continue retrying until it's able to connect, use abortConnect=false in your connection string or AbortOnConnectFail=false; in your code.
+   at StackExchange.Redis.ConnectionMultiplexer.ConnectImpl(ConfigurationOptions configuration, TextWriter writer, Nullable`1 serverType, EndPointCollection endpoints) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 691
+   at StackExchange.Redis.ConnectionMultiplexer.Connect(ConfigurationOptions configuration, TextWriter log) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 663
+   at StackExchange.Redis.ConnectionMultiplexer.Connect(String configuration, TextWriter log) in /_/src/StackExchange.Redis/ConnectionMultiplexer.cs:line 641
+   at SoftwareHosteleria.Infrastructure.Persistence.RedisGhostStorage..ctor(String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\Persistence\RedisGhostStorage.cs:line 16
+   at SoftwareHosteleria.Infrastructure.DependencyInjection.AddInfrastructure(IServiceCollection services, String connectionString) in P:\programar\SoftwareHosteleriaV2\src\Infrastructure\DependencyInjection.cs:line 54
+   at Program.<Main>$(String[] args) in P:\programar\SoftwareHosteleriaV2\src\API\Program.cs:line 60
+2026-03-24 09:37:39.697 +01:00 [INF] [STARTUP] Iniciando Software Hosteleria V2...
+2026-03-24 09:37:41.211 +01:00 [INF] [STARTUP] DB CHECK: Cats=6, Prods=8, JoinTable=8

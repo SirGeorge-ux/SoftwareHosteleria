@@ -20,10 +20,20 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, string connectionString)
     {
-        // MongoDB Guid Configuration
-        #pragma warning disable 0618
-        BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
-        #pragma warning restore 0618
+        // MongoDB Guid Configuration (Rule V - Cifrado Go y MongoDB)
+        try 
+        {
+            #pragma warning disable 0618
+            if (BsonSerializer.LookupSerializer<Guid>() == null)
+            {
+                BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
+            }
+            #pragma warning restore 0618
+        }
+        catch (BsonSerializationException) 
+        {
+            // Ya registrado en otra instancia de ejecución de test
+        }
 
         // DbContext con SQLite
         services.AddDbContext<ApplicationDbContext>(options =>
@@ -41,8 +51,8 @@ public static class DependencyInjection
         services.AddScoped<IComandaRepository, ComandaRepository>();
 
         // Ghost Mode Infrastructure (Rule III & V)
-        services.AddSingleton<IGhostStorage>(new RedisGhostStorage("localhost:6379"));
-        services.AddSingleton<IMongoStorage>(new MongoDBStorage("mongodb://localhost:27017"));
+        services.AddSingleton<IGhostStorage>(sp => new RedisGhostStorage("localhost:6379"));
+        services.AddSingleton<IMongoStorage>(sp => new MongoDBStorage("mongodb://localhost:27017"));
         
         services.AddHttpClient<IEncryptionService, EncryptionServiceClient>(client => 
         {

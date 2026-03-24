@@ -1,0 +1,59 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos est├ín actualizados para la restauraci├│n.
+  SoftwareHosteleria.Domain -> P:\programar\SoftwareHosteleriaV2\src\Domain\bin\Debug\net9.0\SoftwareHosteleria.Domain.dll
+  SoftwareHosteleria.Application -> P:\programar\SoftwareHosteleriaV2\src\Application\bin\Debug\net9.0\SoftwareHosteleria.Application.dll
+  SoftwareHosteleria.Infrastructure -> P:\programar\SoftwareHosteleriaV2\src\Infrastructure\bin\Debug\net9.0\SoftwareHosteleria.Infrastructure.dll
+  SoftwareHosteleria.API -> P:\programar\SoftwareHosteleriaV2\src\API\bin\Debug\net9.0\SoftwareHosteleria.API.dll
+  SoftwareHosteleria.IntegrationTests -> P:\programar\SoftwareHosteleriaV2\tests\SoftwareHosteleria.IntegrationTests\bin\Debug\net9.0\SoftwareHosteleria.IntegrationTests.dll
+Serie de pruebas para P:\programar\SoftwareHosteleriaV2\tests\SoftwareHosteleria.IntegrationTests\bin\Debug\net9.0\SoftwareHosteleria.IntegrationTests.dll (.NETCoreApp,Version=v9.0)
+Versi├│n 17.14.1 (x64) de VSTest
+
+Iniciando la ejecuci├│n de pruebas, espere...
+1 archivos de prueba en total coincidieron con el patr├│n especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 9.0.14)
+[xUnit.net 00:00:00.09]   Discovering: SoftwareHosteleria.IntegrationTests
+[xUnit.net 00:00:00.12]   Discovered:  SoftwareHosteleria.IntegrationTests
+[xUnit.net 00:00:00.12]   Starting:    SoftwareHosteleria.IntegrationTests
+[09:44:29 INF] [STARTUP] Iniciando Software Hosteleria V2...
+[09:44:30 INF] [STARTUP] DB CHECK: Cats=6, Prods=12, JoinTable=8
+[xUnit.net 00:00:01.90]     SoftwareHosteleria.IntegrationTests.Services.GhostModeFlowTests.FinalizeGhostPayment_DebeAnonimizarYBorrarRastroPorCompleto [FAIL]
+[xUnit.net 00:00:01.90]       NSubstitute.Exceptions.ReceivedCallsException : Expected to receive exactly 1 call matching:
+	SaveEncryptedTicketAsync(any String, o => o.ToString().Contains("ENCRYPTED_DATA_RESULT"))
+[xUnit.net 00:00:01.90]       Actually received no matching calls.
+[xUnit.net 00:00:01.90]       
+[xUnit.net 00:00:01.90]       Stack Trace:
+[xUnit.net 00:00:01.90]            at NSubstitute.Core.ReceivedCallsExceptionThrower.Throw(ICallSpecification callSpecification, IEnumerable`1 matchingCalls, IEnumerable`1 nonMatchingCalls, Quantity requiredQuantity)
+[xUnit.net 00:00:01.90]            at NSubstitute.Routing.Handlers.CheckReceivedCallsHandler.Handle(ICall call)
+[xUnit.net 00:00:01.90]            at NSubstitute.Routing.Route.Handle(ICall call)
+[xUnit.net 00:00:01.90]            at NSubstitute.Core.CallRouter.Route(ICall call)
+[xUnit.net 00:00:01.90]            at NSubstitute.Proxies.CastleDynamicProxy.CastleForwardingInterceptor.Intercept(IInvocation invocation)
+[xUnit.net 00:00:01.90]            at Castle.DynamicProxy.AbstractInvocation.Proceed()
+[xUnit.net 00:00:01.90]            at NSubstitute.Proxies.CastleDynamicProxy.ProxyIdInterceptor.Intercept(IInvocation invocation)
+[xUnit.net 00:00:01.90]            at Castle.DynamicProxy.AbstractInvocation.Proceed()
+[xUnit.net 00:00:01.90]            at Castle.Proxies.ObjectProxy_1.SaveEncryptedTicketAsync(String tenantId, Object encryptedTicket)
+[xUnit.net 00:00:01.90]         P:\programar\SoftwareHosteleriaV2\tests\SoftwareHosteleria.IntegrationTests\Services\GhostModeFlowTests.cs(96,0): at SoftwareHosteleria.IntegrationTests.Services.GhostModeFlowTests.FinalizeGhostPayment_DebeAnonimizarYBorrarRastroPorCompleto()
+[xUnit.net 00:00:01.90]         --- End of stack trace from previous location ---
+[xUnit.net 00:00:01.91]   Finished:    SoftwareHosteleria.IntegrationTests
+  Con error SoftwareHosteleria.IntegrationTests.Services.GhostModeFlowTests.FinalizeGhostPayment_DebeAnonimizarYBorrarRastroPorCompleto [1 s]
+  Mensaje de error:
+   NSubstitute.Exceptions.ReceivedCallsException : Expected to receive exactly 1 call matching:
+	SaveEncryptedTicketAsync(any String, o => o.ToString().Contains("ENCRYPTED_DATA_RESULT"))
+Actually received no matching calls.
+
+  Seguimiento de la pila:
+     at NSubstitute.Core.ReceivedCallsExceptionThrower.Throw(ICallSpecification callSpecification, IEnumerable`1 matchingCalls, IEnumerable`1 nonMatchingCalls, Quantity requiredQuantity)
+   at NSubstitute.Routing.Handlers.CheckReceivedCallsHandler.Handle(ICall call)
+   at NSubstitute.Routing.Route.Handle(ICall call)
+   at NSubstitute.Core.CallRouter.Route(ICall call)
+   at NSubstitute.Proxies.CastleDynamicProxy.CastleForwardingInterceptor.Intercept(IInvocation invocation)
+   at Castle.DynamicProxy.AbstractInvocation.Proceed()
+   at NSubstitute.Proxies.CastleDynamicProxy.ProxyIdInterceptor.Intercept(IInvocation invocation)
+   at Castle.DynamicProxy.AbstractInvocation.Proceed()
+   at Castle.Proxies.ObjectProxy_1.SaveEncryptedTicketAsync(String tenantId, Object encryptedTicket)
+   at SoftwareHosteleria.IntegrationTests.Services.GhostModeFlowTests.FinalizeGhostPayment_DebeAnonimizarYBorrarRastroPorCompleto() in P:\programar\SoftwareHosteleriaV2\tests\SoftwareHosteleria.IntegrationTests\Services\GhostModeFlowTests.cs:line 96
+--- End of stack trace from previous location ---
+
+No se pudo ejecutar la serie de pruebas.
+Pruebas totales: 1
+     Incorrecto: 1
+ Tiempo total: 2,4474 Segundos

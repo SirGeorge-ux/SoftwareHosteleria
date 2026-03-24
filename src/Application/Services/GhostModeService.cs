@@ -7,24 +7,23 @@ namespace SoftwareHosteleria.Application.Services;
 
 public class GhostModeService
 {
-    private readonly IGhostStorage _ghostStorage;
-    private readonly IMongoStorage _mongoStorage;
-    private readonly IEncryptionService _encryptionService;
-    private readonly IMesaRepository _mesaRepo;
+    private readonly ITenantContext _tenantContext;
 
     public GhostModeService(
         IGhostStorage ghostStorage,
         IMongoStorage mongoStorage,
         IEncryptionService encryptionService,
-        IMesaRepository mesaRepo)
+        IMesaRepository mesaRepo,
+        ITenantContext tenantContext)
     {
         _ghostStorage = ghostStorage;
         _mongoStorage = mongoStorage;
         _encryptionService = encryptionService;
         _mesaRepo = mesaRepo;
+        _tenantContext = tenantContext;
     }
 
-    private record GhostData(Guid MesaId, int MesaNumero, IEnumerable<object> Items, decimal Total, DateTime ActivatedAt);
+    public record GhostData(Guid MesaId, int MesaNumero, IEnumerable<object> Items, decimal Total, DateTime ActivatedAt);
 
     public async Task ActivateGhostModeAsync(Guid mesaId, int comensales, string? codigo)
     {
@@ -59,8 +58,8 @@ public class GhostModeService
         var jsonData = System.Text.Json.JsonSerializer.Serialize(ghostData);
         var encryptedData = await _encryptionService.EncryptAsync(jsonData);
 
-        // Obtener el tenantId (esto debería venir del contexto, para Rule I)
-        var tenantId = "default-tenant"; 
+        // Rule I: SaaS Multi-tenant - Usar el TenantId del contexto
+        var tenantId = _tenantContext.TenantId.ToString(); 
 
         await _mongoStorage.SaveEncryptedTicketAsync(tenantId, new { EncryptedPayload = encryptedData });
 
