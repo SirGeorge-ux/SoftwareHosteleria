@@ -73,11 +73,15 @@ public class Mesa : BaseEntity
 
         Estado = EstadoMesa.Cerrada;
         HoraCierre = DateTime.UtcNow;
+
     }
 
     /// <summary>Restablece la mesa como libre para el siguiente turno.</summary>
     public void Liberar()
     {
+        if (Estado != EstadoMesa.Cerrada && Estado != EstadoMesa.Ocupada)
+            throw new InvalidOperationException($"La mesa {Numero} no se puede liberar desde el estado {Estado}.");
+
         Estado = EstadoMesa.Libre;
         Comensales = 0;
         CodigoComando = null;

@@ -7,6 +7,10 @@ namespace SoftwareHosteleria.Application.Services;
 
 public class GhostModeService
 {
+    private readonly IGhostStorage _ghostStorage;
+    private readonly IMongoStorage _mongoStorage;
+    private readonly IEncryptionService _encryptionService;
+    private readonly IMesaRepository _mesaRepo;
     private readonly ITenantContext _tenantContext;
 
     public GhostModeService(
