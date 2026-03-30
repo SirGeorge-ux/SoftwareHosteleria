@@ -11,6 +11,7 @@ using SoftwareHosteleria.Domain.Entities;
 using SoftwareHosteleria.Domain.Enums;
 using SoftwareHosteleria.Domain.Interfaces;
 using SoftwareHosteleria.Infrastructure.Persistence;
+using SoftwareHosteleria.Infrastructure.Tenant;
 using Xunit;
 
 namespace SoftwareHosteleria.IntegrationTests.Services;
@@ -49,6 +50,10 @@ public class GhostModeFlowTests : IClassFixture<WebApplicationFactory<Program>>
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var ghostService = scope.ServiceProvider.GetRequiredService<GhostModeService>();
 
+        var tenantContext = scope.ServiceProvider.GetRequiredService<ITenantContext>() as TenantContext;
+        var tenantId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+        tenantContext!.TenantId = tenantId;
+
         var mesaId = Guid.NewGuid();
         var mesa = new Mesa 
         { 
@@ -57,7 +62,7 @@ public class GhostModeFlowTests : IClassFixture<WebApplicationFactory<Program>>
             Estado = EstadoMesa.Ocupada, 
             Comensales = 99, 
             CodigoComando = "1234",
-            TenantId = Guid.Parse("11111111-1111-1111-1111-111111111111")
+            TenantId = tenantId,
         };
         
         var productName = $"Copa Balon {Guid.NewGuid()}";
@@ -103,7 +108,7 @@ public class GhostModeFlowTests : IClassFixture<WebApplicationFactory<Program>>
         // C. Se borró de SQLite por completo (No deja rastro legal)
         var mesaFinal = await db.Mesas.Include(m => m.Items).FirstOrDefaultAsync(m => m.Id == mesaId);
         mesaFinal.Should().NotBeNull();
-        mesaFinal!.Estado.Should().Be(EstadoMesa.Libre);
+        mesaFinal.Estado.Should().Be(EstadoMesa.Libre);
         mesaFinal.Items.Should().BeEmpty("Porque el Modo Fantasma no deja rastro de los items en SQL según la Regla III.");
         mesaFinal.Comensales.Should().Be(0);
         mesaFinal.CodigoComando.Should().BeNull();

@@ -1,0 +1,13 @@
+.vs/
+.idea/
+*.sln.iml
+.vscode/
+
+bin/
+obj/
+out/
+
+.DS_Store
+Thumbs.db
+
+publish/
