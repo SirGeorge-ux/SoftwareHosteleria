@@ -1,25 +1,45 @@
-services:
-  redis:
-    image: redis:alpine
-    container_name: software-hosteleria-redis
-    ports:
-      - "6379:6379"
-    networks:
-      - hosteleria-network
+version: '3.8'
 
+services:
+  # Stream A: Transaccional (Legal)
+  postgres:
+    image: postgres:16-alpine
+    container_name: hosteleria_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: supersecretpassword
+      POSTGRES_DB: hosteleria
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./.docker-data/postgres:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Stream B: Analítica y Dato B (Cifrado)
   mongodb:
-    image: mongodb/mongodb-community-server:latest
-    container_name: software-hosteleria-mongodb
+    image: mongo:7.0
+    container_name: hosteleria_mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: supersecretmongo
     ports:
       - "27017:27017"
     volumes:
-      - mongo_data:/data/db
-    networks:
-      - hosteleria-network
+      - ./.docker-data/mongodb:/data/db
+    restart: unless-stopped
 
-networks:
-  hosteleria-network:
-    driver: bridge
-
-volumes:
-  mongo_data:
+  # Buffer Volátil: Ghost Mode RAM (Volátil)
+  redis:
+    image: redis:7.2-alpine
+    container_name: hosteleria_redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./.docker-data/redis:/data
+    restart: unless-stopped

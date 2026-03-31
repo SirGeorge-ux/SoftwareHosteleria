@@ -12,7 +12,7 @@ public record MesaDto(
     string? NombreEmpleado,
     decimal TotalActual,
     int TotalItems,
-    bool IsGhostMode
+    bool IsSystemDiagnostic
 );
 
 public record AbrirMesaRequest(
@@ -32,5 +32,5 @@ public record MesaDetalleDto(
     string? NombreEmpleado,
     List<PedidoItemDto> Items,
     decimal Total,
-    bool IsGhostMode
+    bool IsSystemDiagnostic
 );

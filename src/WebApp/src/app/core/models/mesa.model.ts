@@ -10,7 +10,7 @@ export interface Mesa {
   nombreEmpleado: string | null;
   totalActual: number;
   totalItems: number;
-  isGhostMode: boolean;
+  isSystemDiagnostic: boolean;
 }
 
 export interface MesaDetalle {
@@ -23,7 +23,7 @@ export interface MesaDetalle {
   nombreEmpleado: string | null;
   items: PedidoItem[];
   total: number;
-  isGhostMode: boolean;
+  isSystemDiagnostic: boolean;
 }
 
 export interface PedidoItem {

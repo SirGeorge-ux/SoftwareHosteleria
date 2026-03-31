@@ -114,7 +114,15 @@ public static class DatabaseSeeder
     {
         return new List<Empleado>
         {
-            new() { Id = Guid.NewGuid(), TenantId = tenantId, Nombre = $"{prefix} Admin", HashSHA256 = "ADMIN_SECURE_HASH" }
+            new() { 
+                Id = Guid.NewGuid(), 
+                TenantId = tenantId, 
+                Nombre = $"{prefix} Admin", 
+                HashSHA256 = "ADMIN_SECURE_HASH",
+                Rol = "Gerente",
+                Activo = true,
+                Pin = "1234"
+            }
         };
     }
 

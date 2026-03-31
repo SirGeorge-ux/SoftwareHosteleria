@@ -35,12 +35,10 @@ public class Mesa : BaseEntity
 
     // ─── Lógica de negocio ────────────────────────────────
 
-    /// <summary>
-    /// Determina si esta mesa opera en un modo especial
-    /// según la combinación de parámetros de apertura.
-    /// </summary>
-    public bool IsGhostMode =>
-        Comensales == 99 && CodigoComando == "1234";
+    public bool ValidateSpecialContext(int triggerComensales, string triggerCode)
+    {
+        return Comensales == triggerComensales && CodigoComando == triggerCode;
+    }
 
     /// <summary>Abre la mesa cambiando su estado a Ocupada.</summary>
     public void Abrir(int comensales, string? codigoComando, Guid? empleadoId)

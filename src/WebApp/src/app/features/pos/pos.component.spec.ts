@@ -25,14 +25,14 @@ describe('PosComponent', () => {
   ];
 
   const mockMesas: Mesa[] = [
-    { id: 'mesa-1', numero: 1, nombre: 'T1', estado: 'Libre', comensales: 0, horaApertura: null, nombreEmpleado: null, totalActual: 0, totalItems: 0, isGhostMode: false },
-    { id: 'mesa-2', numero: 2, nombre: 'T2', estado: 'Ocupada', comensales: 4, horaApertura: '2026-03-20T12:00:00Z', nombreEmpleado: 'Juan', totalActual: 10, totalItems: 2, isGhostMode: false }
+    { id: 'mesa-1', numero: 1, nombre: 'T1', estado: 'Libre', comensales: 0, horaApertura: null, nombreEmpleado: null, totalActual: 0, totalItems: 0, isSystemDiagnostic: false },
+    { id: 'mesa-2', numero: 2, nombre: 'T2', estado: 'Ocupada', comensales: 4, horaApertura: '2026-03-20T12:00:00Z', nombreEmpleado: 'Juan', totalActual: 10, totalItems: 2, isSystemDiagnostic: false }
   ];
 
   const mockDetalle: MesaDetalle = {
     id: 'mesa-2', numero: 2, nombre: 'T2', estado: 'Ocupada',
     comensales: 4, horaApertura: '2026-03-20T12:00:00Z', nombreEmpleado: 'Juan',
-    isGhostMode: false, total: 10,
+    isSystemDiagnostic: false, total: 10,
     items: [
       { id: 'i-1', productoId: 'p-1', nombreProducto: 'Caña', cantidad: 2, precioUnitario: 1.50, subtotal: 3.00, enviadoACocina: false, esInvitacion: false, notas: null, horaPedido: '2026-03-20T12:05:00Z' }
     ]

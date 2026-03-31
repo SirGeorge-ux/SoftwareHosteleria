@@ -67,20 +67,12 @@ try
     {
         app.MapOpenApi();
 
-        // DEV-09 FIX: Usar MigrateAsync para evolución incremental del esquema.
-        // Fallback a EnsureCreated solo si no hay migraciones pendientes (nuevo dev setup).
+        // DEV-09 FIX: Usar MigrateAsync exclusivamente para PostgreSQL.
+        // Las migraciones generarán el esquema de la DB en el contenedor Docker.
         using var scope = app.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var pendingMigrations = await dbContext.Database.GetPendingMigrationsAsync();
-        if (pendingMigrations.Any())
-        {
-            await dbContext.Database.MigrateAsync();
-        }
-        else if (!await dbContext.Database.CanConnectAsync() || !(await dbContext.Database.GetAppliedMigrationsAsync()).Any())
-        {
-            // Entorno de desarrollo sin migraciones: crear esquema directamente
-            await dbContext.Database.EnsureCreatedAsync();
-        }
+        
+        await dbContext.Database.MigrateAsync();
         await DatabaseSeeder.SeedAsync(app.Services);
         
         var cats = await dbContext.Categorias.IgnoreQueryFilters().CountAsync();

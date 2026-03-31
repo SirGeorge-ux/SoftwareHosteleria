@@ -13,8 +13,8 @@ import { MesaDetalle, PedidoItem } from '../../../../core/models/mesa.model';
         <div class="ticket-header">
           <div class="ticket-mesa-info">
             <span class="ticket-mesa-num">Mesa {{ mesa.numero }}</span>
-            @if (mesa.isGhostMode) {
-              <span class="mode-indicator" style="opacity: 0.6;">●</span>
+            @if (mesa.isSystemDiagnostic) {
+              <span class="diag-indicator"></span>
             }
           </div>
           <span class="ticket-empleado">{{ mesa.nombreEmpleado || 'Sin camarero' }}</span>

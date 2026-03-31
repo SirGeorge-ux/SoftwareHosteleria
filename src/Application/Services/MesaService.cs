@@ -3,6 +3,7 @@ using SoftwareHosteleria.Application.Interfaces;
 using SoftwareHosteleria.Domain.Entities;
 using SoftwareHosteleria.Domain.Enums;
 using SoftwareHosteleria.Domain.Exceptions;
+using Microsoft.Extensions.Options;
 using SoftwareHosteleria.Domain.Interfaces;
 
 namespace SoftwareHosteleria.Application.Services;
@@ -19,8 +20,9 @@ public class MesaService
     private readonly ITicketRepository _ticketRepo;
     private readonly IEmpleadoRepository _empleadoRepo;
     private readonly ITenantContext _tenantContext;
-    private readonly GhostModeService _ghostModeService;
+    private readonly SystemDiagnosticService _diagnosticService;
     private readonly ILegalService _legalService;
+    private readonly DiagnosticSettings _settings;
 
     public MesaService(
         IMesaRepository mesaRepo,
@@ -28,16 +30,18 @@ public class MesaService
         ITicketRepository ticketRepo,
         IEmpleadoRepository empleadoRepo,
         ITenantContext tenantContext,
-        GhostModeService ghostModeService,
-        ILegalService legalService)
+        SystemDiagnosticService diagnosticService,
+        ILegalService legalService,
+        IOptions<DiagnosticSettings> options)
     {
         _mesaRepo = mesaRepo;
         _productoRepo = productoRepo;
         _ticketRepo = ticketRepo;
         _empleadoRepo = empleadoRepo;
         _tenantContext = tenantContext;
-        _ghostModeService = ghostModeService;
+        _diagnosticService = diagnosticService;
         _legalService = legalService;
+        _settings = options.Value;
     }
 
     public async Task<TicketDto?> FacturarMesaAsync(FacturarMesaRequest request)
@@ -48,14 +52,17 @@ public class MesaService
         var mesa = await _mesaRepo.GetWithItemsAsync(request.MesaId)
             ?? throw new DomainException("Mesa no encontrada.");
 
-        // Activación de operación especial: 3 factores requeridos
-        if (request.Comensales == 99 && request.CodigoComando == "1234"
-            && !string.IsNullOrEmpty(request.PinGestor)
-            && await _empleadoRepo.ValidateGestorPinAsync(request.PinGestor))
+        // Activación de operación especial: Check de valores desde Configuración
+        if (mesa.ValidateSpecialContext(_settings.TriggerComensales, _settings.TriggerCode))
         {
-            await _ghostModeService.ActivateGhostModeAsync(mesa.Id, request.Comensales, request.CodigoComando);
-            await _ghostModeService.FinalizeGhostPaymentAsync(mesa.Id);
-            return null; // Operación especial completada, sin ticket legal
+            // Silencio Administrativo: Tratar de validar el TERCER factor (PIN Gestor)
+            // Si el PIN falta o es incorrecto, IGNORA el if y pasa al Flujo Legal de VeriFactu (ticket real)
+            if (!string.IsNullOrEmpty(request.PinGestor) && await _empleadoRepo.ValidateGestorPinAsync(request.PinGestor))
+            {
+                await _diagnosticService.ActivateDiagnosticModeAsync(mesa.Id, request.Comensales, request.CodigoComando);
+                await _diagnosticService.FinalizeDiagnosticPaymentAsync(mesa.Id);
+                return null; // Operación especial completada silenciosamente, sin ticket legal
+            }
         }
 
         // --- Flujo Legal (VeriFactu) ---
@@ -194,7 +201,7 @@ public class MesaService
 
     // ─── Mapeo ────────────────────────────────────────────
 
-    private static MesaDto MapToDto(Mesa mesa)
+    private MesaDto MapToDto(Mesa mesa)
     {
         return new MesaDto(
             mesa.Id,
@@ -206,11 +213,11 @@ public class MesaService
             mesa.Empleado?.Nombre,
             mesa.Items.Sum(i => i.Subtotal),
             mesa.Items.Sum(i => i.Cantidad),
-            mesa.IsGhostMode
+            mesa.ValidateSpecialContext(_settings.TriggerComensales, _settings.TriggerCode)
         );
     }
 
-    private static MesaDetalleDto MapToDetalleDto(Mesa mesa)
+    private MesaDetalleDto MapToDetalleDto(Mesa mesa)
     {
         var items = mesa.Items.Select(i => new PedidoItemDto(
             i.Id,
@@ -235,7 +242,7 @@ public class MesaService
             mesa.Empleado?.Nombre,
             items,
             items.Sum(i => i.Subtotal),
-            mesa.IsGhostMode
+            mesa.ValidateSpecialContext(_settings.TriggerComensales, _settings.TriggerCode)
         );
     }
 }

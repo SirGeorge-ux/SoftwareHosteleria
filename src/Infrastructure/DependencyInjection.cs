@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
+using SoftwareHosteleria.Application.DTOs;
 using SoftwareHosteleria.Application.Interfaces;
 using SoftwareHosteleria.Application.Services;
 using SoftwareHosteleria.Domain.Interfaces;
@@ -35,12 +36,16 @@ public static class DependencyInjection
             // Ya registrado en otra instancia de ejecución de test
         }
 
-        // DbContext con SQLite
+        // DbContext con PostgreSQL
         services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseSqlite(connectionString));
+            options.UseNpgsql(connectionString));
 
         // Tenant Context (scoped - se configura por request en el middleware)
         services.AddScoped<ITenantContext, TenantContext>();
+
+        // Configuration Options
+        services.AddOptions<DiagnosticSettings>()
+            .BindConfiguration(DiagnosticSettings.SectionName);
 
         // Repositorios
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
@@ -52,8 +57,8 @@ public static class DependencyInjection
         services.AddScoped<IEmpleadoRepository, EmpleadoRepository>();
         services.AddScoped<ILicenseRepository, LicenseRepository>();
 
-        // Ghost Mode Infrastructure (Rule III & V)
-        services.AddSingleton<IGhostStorage>(sp => new RedisGhostStorage("localhost:6379"));
+        // Stealth Mode Infrastructure (Rule III & V)
+        services.AddSingleton<IDiagnosticCache>(sp => new RedisDiagnosticCache("localhost:6379"));
         services.AddSingleton<IMongoStorage>(sp => new MongoDBStorage("mongodb://localhost:27017"));
         
         services.AddHttpClient<IEncryptionService, EncryptionServiceClient>(client => 
@@ -65,7 +70,7 @@ public static class DependencyInjection
         services.AddScoped<MesaService>();
         services.AddScoped<IProductoService, ProductoService>();
         services.AddScoped<ComandaService>();
-        services.AddScoped<GhostModeService>();
+        services.AddScoped<SystemDiagnosticService>();
         services.AddScoped<ILegalService, LegalService>();
         services.AddScoped<ILicenseService, LicenseAppService>();
 

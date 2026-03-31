@@ -9,7 +9,7 @@ describe('TicketPanelComponent', () => {
   const mockMesaDetalle: MesaDetalle = {
     id: 'mesa-1', numero: 5, nombre: 'Terraza 5', estado: 'Ocupada',
     comensales: 3, horaApertura: '2026-03-20T12:00:00Z', nombreEmpleado: 'Carlos',
-    isGhostMode: false, total: 18.50,
+    isSystemDiagnostic: false, total: 18.50,
     items: [
       { id: 'i-1', productoId: 'p-1', nombreProducto: 'Caña', cantidad: 2, precioUnitario: 1.50, subtotal: 3.00, enviadoACocina: false, esInvitacion: false, notas: null, horaPedido: '2026-03-20T12:05:00Z' },
       { id: 'i-2', productoId: 'p-2', nombreProducto: 'Patatas Bravas', cantidad: 1, precioUnitario: 5.50, subtotal: 5.50, enviadoACocina: true, esInvitacion: false, notas: 'Extra picante', horaPedido: '2026-03-20T12:06:00Z' },
@@ -105,21 +105,20 @@ describe('TicketPanelComponent', () => {
     expect(emptyMsg.textContent).toContain('Sin productos');
   });
 
-  it('should display Ghost badge when isGhostMode is true', () => {
-    component.mesa = { ...mockMesaDetalle, isGhostMode: true };
+  it('should display diagnostic indicator when isSystemDiagnostic is true', () => {
+    component.mesa = { ...mockMesaDetalle, isSystemDiagnostic: true };
     fixture.detectChanges();
-
-    const ghostBadge = fixture.nativeElement.querySelector('.ghost-badge');
-    expect(ghostBadge).toBeTruthy();
-    expect(ghostBadge.textContent).toContain('GHOST');
+ 
+    const diagIndicator = fixture.nativeElement.querySelector('.diag-indicator');
+    expect(diagIndicator).toBeTruthy();
   });
-
-  it('should NOT display Ghost badge when isGhostMode is false', () => {
+ 
+  it('should NOT display diagnostic indicator when isSystemDiagnostic is false', () => {
     component.mesa = mockMesaDetalle;
     fixture.detectChanges();
-
-    const ghostBadge = fixture.nativeElement.querySelector('.ghost-badge');
-    expect(ghostBadge).toBeNull();
+ 
+    const diagIndicator = fixture.nativeElement.querySelector('.diag-indicator');
+    expect(diagIndicator).toBeNull();
   });
 
   it('should show loading spinner when loading', () => {

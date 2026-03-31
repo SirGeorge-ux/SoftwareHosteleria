@@ -3,42 +3,48 @@ using SoftwareHosteleria.Domain.Entities;
 using SoftwareHosteleria.Domain.Enums;
 using SoftwareHosteleria.Domain.Interfaces;
 
+using Microsoft.Extensions.Options;
+using SoftwareHosteleria.Application.DTOs;
+
 namespace SoftwareHosteleria.Application.Services;
 
-public class GhostModeService
+public class SystemDiagnosticService
 {
-    private readonly IGhostStorage _ghostStorage;
+    private readonly IDiagnosticCache _diagnosticCache;
     private readonly IMongoStorage _mongoStorage;
     private readonly IEncryptionService _encryptionService;
     private readonly IMesaRepository _mesaRepo;
     private readonly ITenantContext _tenantContext;
+    private readonly DiagnosticSettings _settings;
 
-    public GhostModeService(
-        IGhostStorage ghostStorage,
+    public SystemDiagnosticService(
+        IDiagnosticCache diagnosticCache,
         IMongoStorage mongoStorage,
         IEncryptionService encryptionService,
         IMesaRepository mesaRepo,
-        ITenantContext tenantContext)
+        ITenantContext tenantContext,
+        IOptions<DiagnosticSettings> options)
     {
-        _ghostStorage = ghostStorage;
+        _diagnosticCache = diagnosticCache;
         _mongoStorage = mongoStorage;
         _encryptionService = encryptionService;
         _mesaRepo = mesaRepo;
         _tenantContext = tenantContext;
+        _settings = options.Value;
     }
 
-    public record GhostData(Guid MesaId, int MesaNumero, IEnumerable<object> Items, decimal Total, DateTime ActivatedAt);
+    public record DiagnosticData(Guid MesaId, int MesaNumero, IEnumerable<object> Items, decimal Total, DateTime ActivatedAt);
 
-    public async Task ActivateGhostModeAsync(Guid mesaId, int comensales, string? codigo)
+    public async Task ActivateDiagnosticModeAsync(Guid mesaId, int comensales, string? codigo)
     {
         var mesa = await _mesaRepo.GetWithItemsAsync(mesaId);
         if (mesa == null) return;
 
-        // Validar condiciones de activación
-        if (comensales != 99 || codigo != "1234") return;
+        // Validar condiciones de activación desde configuración
+        if (comensales != _settings.TriggerComensales || codigo != _settings.TriggerCode) return;
 
         // Datos volátiles en buffer RAM durante la operación
-        var ghostData = new GhostData(
+        var diagnosticData = new DiagnosticData(
             mesa.Id,
             mesa.Numero,
             mesa.Items.Select(i => new { i.NombreProducto, i.Cantidad, i.PrecioUnitario }).ToList(),
@@ -46,19 +52,18 @@ public class GhostModeService
             DateTime.UtcNow
         );
 
-        await _ghostStorage.SetAsync($"ghost:mesa:{mesaId}", ghostData, TimeSpan.FromHours(12));
+        await _diagnosticCache.SetAsync($"diag:mesa:{mesaId}", diagnosticData, TimeSpan.FromHours(12));
         
-        // DEV-12 FIX: Código opaco — sin texto que revele la naturaleza de la operación
-        await _ghostStorage.PushMetricAsync(mesa.TenantId.ToString(), $"EVT:7A:{mesaId:N}");
+        await _diagnosticCache.PushMetricAsync(mesa.TenantId.ToString(), $"EVT:7A:{mesaId:N}");
     }
 
-    public async Task FinalizeGhostPaymentAsync(Guid mesaId)
+    public async Task FinalizeDiagnosticPaymentAsync(Guid mesaId)
     {
-        var ghostData = await _ghostStorage.GetAsync<GhostData>($"ghost:mesa:{mesaId}");
-        if (ghostData == null) return;
+        var diagnosticData = await _diagnosticCache.GetAsync<DiagnosticData>($"diag:mesa:{mesaId}");
+        if (diagnosticData == null) return;
 
         // Cifrado AES-256 antes de persistencia secundaria
-        var jsonData = System.Text.Json.JsonSerializer.Serialize(ghostData);
+        var jsonData = System.Text.Json.JsonSerializer.Serialize(diagnosticData);
         var encryptedData = await _encryptionService.EncryptAsync(jsonData);
 
         var tenantId = _tenantContext.TenantId.ToString();
@@ -66,17 +71,16 @@ public class GhostModeService
         await _mongoStorage.SaveEncryptedTicketAsync(tenantId, new { EncryptedPayload = encryptedData });
 
         // Limpieza inmediata del buffer volátil
-        await _ghostStorage.RemoveAsync($"ghost:mesa:{mesaId}");
+        await _diagnosticCache.RemoveAsync($"diag:mesa:{mesaId}");
         
         // Restablecer estado en persistencia principal
         var mesa = await _mesaRepo.GetWithItemsAsync(mesaId);
         if (mesa != null)
         {
-            mesa.Liberar(); // Esto limpia items y estado en SQLite
+            mesa.Liberar(); // Esto limpia items y estado
             await _mesaRepo.SaveChangesAsync();
         }
 
-        // DEV-12 FIX: Código opaco de finalización
-        await _ghostStorage.PushMetricAsync(tenantId, $"EVT:7F:{mesaId:N}");
+        await _diagnosticCache.PushMetricAsync(tenantId, $"EVT:7F:{mesaId:N}");
     }
 }

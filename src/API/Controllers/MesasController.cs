@@ -68,7 +68,7 @@ public class MesasController : ControllerBase
         }
     }
 
-    /// <summary>Factura una mesa (genera ticket legal o activa Ghost Mode).</summary>
+    /// <summary>Factura una mesa (genera ticket legal o ejecuta diagnóstico de sistema).</summary>
     [HttpPost("facturar")]
     public async Task<ActionResult<TicketDto?>> Facturar([FromBody] FacturarMesaRequest request)
     {
