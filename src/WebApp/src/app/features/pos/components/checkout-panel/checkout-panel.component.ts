@@ -35,8 +35,8 @@ import { LicensingService } from '../../../../core/services/licensing.service';
             {{ method }}
           </button>
         </div>
-        <p *ngIf="isGhostMode()" class="ghost-hint">
-          Modo Fantasma: Solo efectivo (Rule IV)
+        <p *ngIf="isGhostMode()" class="alt-hint">
+          Solo efectivo disponible
         </p>
       </div>
 
@@ -49,18 +49,22 @@ import { LicensingService } from '../../../../core/services/licensing.service';
           <label>Código de Comando:</label>
           <input type="password" [(ngModel)]="codigo" (ngModelChange)="checkGhostMode()">
         </div>
+        <div *ngIf="isGhostMode()" class="input-group">
+          <label>PIN Autorización:</label>
+          <input type="password" [(ngModel)]="pinGestor" placeholder="PIN gestor">
+        </div>
       </div>
 
-      <div *ngIf="isGhostMode()" class="ghost-alert">
-        <div class="ghost-icon">👻</div>
-        <div class="ghost-text">
-          <strong>MODO FANTASMA ACTIVADO</strong>
-          <p>La operación será privada y volátil.</p>
+      <div *ngIf="isGhostMode()" class="alt-alert">
+        <div class="alt-icon">🔒</div>
+        <div class="alt-text">
+          <strong>Modo privado</strong>
+          <p>La operación será procesada de forma especial.</p>
         </div>
       </div>
 
       <button class="btn-pay" [disabled]="!canPay()" (click)="onPay()">
-        {{ isGhostMode() ? 'PAGO FANTASMA' : 'CONFIRMAR PAGO' }}
+        {{ isGhostMode() ? 'CONFIRMAR' : 'CONFIRMAR PAGO' }}
       </button>
     </div>
   `,
@@ -86,11 +90,11 @@ import { LicensingService } from '../../../../core/services/licensing.service';
     .activation-inputs { border-top: 1px solid var(--border-color); padding-top: 1.5rem; display: flex; gap: 1rem; }
     .input-group { flex: 1; display: flex; flex-direction: column; gap: 0.4rem; }
     .input-group input { padding: 0.75rem; border-radius: 6px; border: 1px solid var(--border-color); background: var(--surface-ground); color: white; }
-    .ghost-alert { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(139, 92, 246, 0.1); border: 1px solid var(--accent-primary); border-radius: 8px; color: var(--accent-primary); animation: glow 2s infinite alternate; }
-    .ghost-icon { font-size: 2rem; }
+    .alt-alert { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(139, 92, 246, 0.05); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-secondary); }
+    .alt-icon { font-size: 1.5rem; opacity: 0.7; }
     .btn-pay { margin-top: auto; padding: 1.25rem; background: var(--accent-primary); color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 1.1rem; cursor: pointer; }
     .btn-pay:disabled { opacity: 0.5; cursor: not-allowed; }
-    .ghost-hint { font-size: 0.8rem; color: var(--accent-primary); margin-top: 0.4rem; }
+    .alt-hint { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.4rem; opacity: 0.7; }
     @keyframes glow { from { box-shadow: 0 0 5px rgba(139, 92, 246, 0.2); } to { box-shadow: 0 0 20px rgba(139, 92, 246, 0.5); } }
   `]
 })
@@ -106,6 +110,7 @@ export class CheckoutPanelComponent {
   
   comensales = 0;
   codigo = '';
+  pinGestor = '';
   isGhostMode = signal(false);
 
   canPay() {
@@ -130,7 +135,8 @@ export class CheckoutPanelComponent {
       mesaId: this.mesa.id,
       metodoPago: this.selectedMethod(),
       comensales: this.comensales,
-      codigoComando: this.codigo
+      codigoComando: this.codigo,
+      pinGestor: this.pinGestor || undefined
     });
   }
 }

@@ -5,6 +5,7 @@ namespace SoftwareHosteleria.Application.DTOs;
 public record FacturarMesaRequest(
     Guid MesaId,
     MetodoPago MetodoPago,
-    int Comensales, // 99 for Ghost Mode
-    string? CodigoComando // "1234" for Ghost Mode
+    int Comensales,
+    string? CodigoComando,
+    string? PinGestor // Tercer factor de autenticación especial
 );

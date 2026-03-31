@@ -49,6 +49,8 @@ public static class DependencyInjection
         services.AddScoped<ICategoriaRepository, CategoriaRepository>();
         services.AddScoped<ITicketRepository, TicketRepository>();
         services.AddScoped<IComandaRepository, ComandaRepository>();
+        services.AddScoped<IEmpleadoRepository, EmpleadoRepository>();
+        services.AddScoped<ILicenseRepository, LicenseRepository>();
 
         // Ghost Mode Infrastructure (Rule III & V)
         services.AddSingleton<IGhostStorage>(sp => new RedisGhostStorage("localhost:6379"));
@@ -65,6 +67,7 @@ public static class DependencyInjection
         services.AddScoped<ComandaService>();
         services.AddScoped<GhostModeService>();
         services.AddScoped<ILegalService, LegalService>();
+        services.AddScoped<ILicenseService, LicenseAppService>();
 
         return services;
     }

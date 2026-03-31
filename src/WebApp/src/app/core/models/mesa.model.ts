@@ -59,6 +59,7 @@ export interface FacturarMesaRequest {
   metodoPago: MetodoPago;
   comensales: number;
   codigoComando?: string;
+  pinGestor?: string;
 }
 
 export interface TicketDto {

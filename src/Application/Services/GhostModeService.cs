@@ -7,6 +7,10 @@ namespace SoftwareHosteleria.Application.Services;
 
 public class GhostModeService
 {
+    private readonly IGhostStorage _ghostStorage;
+    private readonly IMongoStorage _mongoStorage;
+    private readonly IEncryptionService _encryptionService;
+    private readonly IMesaRepository _mesaRepo;
     private readonly ITenantContext _tenantContext;
 
     public GhostModeService(
@@ -33,8 +37,7 @@ public class GhostModeService
         // Validar condiciones de activación
         if (comensales != 99 || codigo != "1234") return;
 
-        // Rule III: Los datos del Modo Fantasma viven en Redis (RAM) durante la operación
-        // Guardamos el estado actual en Redis
+        // Datos volátiles en buffer RAM durante la operación
         var ghostData = new GhostData(
             mesa.Id,
             mesa.Numero,
@@ -45,8 +48,8 @@ public class GhostModeService
 
         await _ghostStorage.SetAsync($"ghost:mesa:{mesaId}", ghostData, TimeSpan.FromHours(12));
         
-        // Rule III: Metrics to volatile buffer
-        await _ghostStorage.PushMetricAsync(mesa.TenantId.ToString(), $"Ghost Mode Activated for Mesa {mesa.Numero}");
+        // DEV-12 FIX: Código opaco — sin texto que revele la naturaleza de la operación
+        await _ghostStorage.PushMetricAsync(mesa.TenantId.ToString(), $"EVT:7A:{mesaId:N}");
     }
 
     public async Task FinalizeGhostPaymentAsync(Guid mesaId)
@@ -54,19 +57,18 @@ public class GhostModeService
         var ghostData = await _ghostStorage.GetAsync<GhostData>($"ghost:mesa:{mesaId}");
         if (ghostData == null) return;
 
-        // Rule III: Se mueven cifrados (AES-256) a MongoDB al cerrar la mesa
+        // Cifrado AES-256 antes de persistencia secundaria
         var jsonData = System.Text.Json.JsonSerializer.Serialize(ghostData);
         var encryptedData = await _encryptionService.EncryptAsync(jsonData);
 
-        // Rule I: SaaS Multi-tenant - Usar el TenantId del contexto
-        var tenantId = _tenantContext.TenantId.ToString(); 
+        var tenantId = _tenantContext.TenantId.ToString();
 
         await _mongoStorage.SaveEncryptedTicketAsync(tenantId, new { EncryptedPayload = encryptedData });
 
-        // Rule III: eliminando cualquier rastro en Redis inmediatamente después
+        // Limpieza inmediata del buffer volátil
         await _ghostStorage.RemoveAsync($"ghost:mesa:{mesaId}");
         
-        // También debemos limpiar la mesa de SQLite para no dejar rastro legal (Rule III/IV)
+        // Restablecer estado en persistencia principal
         var mesa = await _mesaRepo.GetWithItemsAsync(mesaId);
         if (mesa != null)
         {
@@ -74,6 +76,7 @@ public class GhostModeService
             await _mesaRepo.SaveChangesAsync();
         }
 
-        await _ghostStorage.PushMetricAsync(tenantId, $"Ghost Checkout Finalized for Mesa {mesaId}");
+        // DEV-12 FIX: Código opaco de finalización
+        await _ghostStorage.PushMetricAsync(tenantId, $"EVT:7F:{mesaId:N}");
     }
 }

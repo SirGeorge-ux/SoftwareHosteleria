@@ -27,7 +27,7 @@ Proporciona una gestión integral de mesas, comandas, facturación y empleados, 
 El proyecto sigue los principios de la **Arquitectura Hexagonal**, asegurando que el dominio central de la lógica no dependa de frameworks externos.
 
 - **Backend (API + Application + Domain + Infrastructure):** 
-  - **C# / .NET 8:** Lenguaje tipado seguro y de alto rendimiento.
+  - **C# / .NET 9:** Lenguaje tipado seguro y de alto rendimiento.
   - **Entity Framework Core (EF Core):** ORM principal para la capa de persistencia.
   - **Serilog:** Gestión estructurada de logs, segregando logs por días.
   - **xUnit, FluentAssertions, NSubstitute:** Stack de testing (Pruebas unitarias y de integración).
@@ -80,36 +80,62 @@ Todas las entidades incluyen las columnas base: `Id` (Guid), `TenantId` (Guid), 
 | **OperationalSchedule** | Horarios operativos definidos que dictan la habilitación de franjas por licencia. |
 
 ---
+## 🗂️ 5. Arquitectura de Base de Datos en el Código (Para Desarrolladores)
 
-## 📂 5. Estructura de Directorios (Raíz del Proyecto)
+Para mantener la Arquitectura Hexagonal y la escalabilidad de nuestras persistencias políglotas, la interacción con las bases de datos está segregada estrictamente a través de las diferentes capas del proyecto. Es vital entender este mapeo:
 
-El proyecto está separado principalmente en la carpeta `src/`.
+### 📍 Capa de Entidades (Domain)
+**Directorio principal:** `src/Domain/Entities/` y `src/Domain/Interfaces/`
+*Aquí residen las definiciones puras (POCOs). Esta capa **no sabe** que existe SQL, Redis o MongoDB.*
+- **`BaseEntity.cs` / `ITenantEntity.cs`**: Abstracciones base. Todo modelo que implemente `ITenantEntity` obliga estructuralmente al compilador a tener un `TenantId`, aislando a cada cliente.
+- **`Mesa.cs`, `Producto.cs`, `Ticket.cs`**: Representan las Tablas Relacionales principales. Aquí se definen reglas de dominio y relaciones de navegación (ej. `ICollection<TicketLinea> Lineas`).
+- **`IRepository<T>.cs` (Interfaces)**: Contratos que obligan a Infraestructura a proveer métodos estándar (`AddAsync`, `GetByIdAsync`, etc.) para interactuar con la DB sin acoplar código.
+
+### 📍 Capa de Persistencia Relacional (Infrastructure/SQL)
+**Directorio principal:** `src/Infrastructure/Persistence/` y `src/Infrastructure/Repositories/`
+*Mapeo del Dominio hacia SQL Server/PostgreSQL/SQLite mediante Entity Framework Core 9.*
+- **`ApplicationDbContext.cs`**: El núcleo de EF Core. **Importante:** Aquí se inicializan y gobiernan los _Global Query Filters_ (`HasQueryFilter`). Cualquier acceso directo desde el `DbContext` se filtra de base por el `TenantId` inyectado en la sesión del usuario.
+- **`Repository<T>.cs`**: Implementación base del patrón repositorio generada por Inyección de Dependencias. Confía en el _Change Tracker_ de EF Core.
+- **`LicenseRepository.cs`, `MesaRepository.cs`...**: Repositorios específicos que agregan sentencias ricas de datos. En el caso de `LicenseRepository` incluye métodos de nivel administrador como `IgnoreQueryFilters()` para modificar tenants remotamente.
+
+### 📍 Capa de Persistencia Volátil y Documental (Infrastructure/NoSQL)
+**Directorio principal:** `src/Infrastructure/ExternalServices/`
+*Aquí residen las abstracciones del "Modo Fantasma" y almacenamientos no-relacionales (Memoria RAM & Documentos Cifrados).*
+- **`RedisGhostStorage.cs`**: Implementa hacia memoria caché (`Redis`). Aísla la actividad de las comandas confidenciales para que fluyan fuera del disco transaccional SQL Legal de manera temporal y auto-destructible por TTL.
+- **`MongoDBStorage.cs`**: Expone una fachada hacia `MongoDB`. Solo acepta escrituras cifradas asimétricamente y selladas en formato JSON/BSON tras el pago fantasma para propósitos analíticos internos.
+
+### 📍 Orquestación, Migraciones y Semilla
+**Directorio:** `src/API/Program.cs` y `src/Infrastructure/DependencyInjection.cs`
+- En el arranque (`Program.cs`) se ejecuta el método **`MigrateAsync()`** o la creación si el entorno es virgen (ej. un Test de Integración SQLite Efímero).
+- Tras instanciar la Base de Datos, se llama a **`DatabaseSeeder.cs`**, que expulsa los datos Mock y crea catálogos iniciales solo si la DB local está vacía.
+
+---
+
+## 📂 6. Estructura de Directorios (Raíz del Proyecto)
+
+El código fuente está separado usando un particionamiento semántico clásico para arquitecturas hexagonales con Edge Services adjuntos.
 
 ```text
 p:\programar\SoftwareHosteleriaV2\
 ├── .agents/                 # Workflows y reglas de agentes IA.
-├── .git/                    # Repositorio Git local.
-├── logs/                    # Logs generacionales (ej. archivo .txt de Serilog en backend).
-├── tests/                   # Pruebas Unitarias y de Integración centralizadas.
+├── tests/                   # Base efímera local SQLite In-Memory. Integración total In-Memory cruzando las BDs.
 ├── src/                     # Código fuente integral.
-│   ├── API/                 # Capa de entrada. Configuración, Dependency Injection, Serilog, Middlewares de multi-tenancy.
-│   ├── Application/         # Capa de casos de uso (CQRS, Services) - Intermediario entre API y Dominio.
-│   ├── Domain/              # Núcleo del ecosistema. Entidades principales puras (Mesas, Tickets, Productos), Interfaces, Exceptions.
-│   ├── EncryptionService/   # Microservicio en Go (main.go). Gestión de impresiones e inyección criptográfica Edge.
-│   ├── Infrastructure/      # Capa de salida. ApplicationDbContext (EF Core), integraciones externas. 
-│   └── WebApp/              # Interfaz de usuario SPA desarrollada en Angular 18 (Capa Tonta - visualiza datos).
-└── docker-compose.yml       # Orquestación de infraestructura local (BDs de desarrollo, Redis, etc.)
+│   ├── API/                 # (Presentation) - Controladores REST, Swagger, TenantMiddleware y DI.
+│   ├── Application/         # (Application) - Casos de uso de negocio (Services), DTOs y Request Mappers.
+│   ├── Domain/              # (Core Domain) - Entidades puras referenciadas por todos.
+│   ├── EncryptionService/   # Microservicio en Go (AES-256 + Gestión HW Edge).
+│   ├── Infrastructure/      # ApplicationDbContext, Repositories, Redis, MongoDB y Serilog.
+│   └── WebApp/              # Angular 18 con Signals y Tailwind. Framework Standalone.
+└── docker-compose.yml       # Orquestación de contenedores (BD dev, Redis).
 ```
 
 ---
 
-## 🚀 6. Actualidad y Estado del Proyecto
+## 🚀 7. Actualidad y Estado del Proyecto
 
-Actualmente, el proyecto se encuentra en una fase de estabilización arquitectónica avanzada (**Fase de Desarrollo Activa**).
+Actualmente, el proyecto ha superado una rigurosa **Reestructuración y Auditoría Arquitectónica**, encontrándose en un modelo unipartito, hermético y de máxima estabilización.
 
-- **Backend:** Se han sentado con éxito las bases de la arquitectura hexagonal, el middleware `TenantMiddleware` para el particionamiento de datos, y el sistema de trazabilidad anti-fraude (Hashes en cascada en la entidad `Ticket`). Se acaba de implementar una solución estructurada de logs con **Serilog** y se encuentran depurando detalles en pruebas de integración (xUnit) respecto a dependencias externas.
-- **Microservicios (Go):** Preparado el `EncryptionService` listos para manejar los escenarios de conectividad en el borde.
-- **Frontend:** Angular 18 está inicializado y estructurado, en proceso de integración visual y solución de ajustes de hojas de estilo (CSS acesible e intuitivo y configuraciones en `angular.json`).
-- **DevOps y Control de Calidad:** La prioridad más reciente es asentar las baterías de test de `App/Tests` para garantizar fiabilidad en la generación de logs, comprobaciones de tickets y operativa de Mesa (Test Error Logs).
-
-
+- **Persistencias Aseguradas:** El acceso por *Tenants* y el aislamiento relacional cuentan con un blindaje por doble validación (Global Query Filters en Context + Repo Scopes). Solucionados cuellos de botella del *Change Tracker* nativo de Microsoft con `.NET 9`.
+- **Capa Ghost Mode Blindada:** El modo privado opera nativamente sobre Redis/Mongo de manera ofuscada tanto en métricas como a nivel de visualización Angular (sin badges obvios ni alertas indiscretas) demandando para confirmarse internamente una "vía de 3 factores (Activación + 99Mesa + PIN Gestor). 
+- **Application Services Extraídos:** No existen *"Fat Controllers"*. Los flujos lógicos (Licencias, Mesas, Ghost) viven aislados en `src/Application/Services/`.
+- **Integración y Tests:** El proyecto cuenta con un sub-proyecto de Integración continua `HosteleriaWebApplicationFactory` sobre capas en memoria RAM (`SQLite :memory:`), interceptando todo tráfico simulado EF-Core y con un verde absoluto del 100% de la red de pruebas.

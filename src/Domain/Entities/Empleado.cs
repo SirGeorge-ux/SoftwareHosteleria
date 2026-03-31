@@ -1,15 +1,13 @@
 namespace SoftwareHosteleria.Domain.Entities;
 
 /// <summary>
-/// Empleado del establecimiento. En el flujo de datos "B" (Ghost Mode),
-/// el nombre se transforma en Hash SHA-256 antes de persist
-/// mediante seudonimización.
+/// Empleado del establecimiento con datos de acceso y rol.
 /// </summary>
 public class Empleado : BaseEntity
 {
     public string Nombre { get; set; } = string.Empty;
 
-    /// <summary>Hash SHA-256 del nombre para seudonimización en el flujo B.</summary>
+    /// <summary>Hash SHA-256 del nombre para procesos de seudonimización.</summary>
     public string? HashSHA256 { get; set; }
 
     /// <summary>PIN numérico para acceso rápido al POS.</summary>

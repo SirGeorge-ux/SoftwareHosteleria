@@ -5,7 +5,7 @@ namespace SoftwareHosteleria.Domain.Entities;
 /// <summary>
 /// Mesa del establecimiento. Gestiona el ciclo de vida completo:
 /// Libre → Ocupada → PendienteCobro → Cerrada.
-/// Detecta activación de Ghost Mode (comensales == 99 && código == "1234").
+/// Soporta modos de operación especiales según configuración de comensales.
 /// </summary>
 public class Mesa : BaseEntity
 {
@@ -16,7 +16,7 @@ public class Mesa : BaseEntity
 
     public EstadoMesa Estado { get; set; } = EstadoMesa.Libre;
 
-    /// <summary>Número de comensales. 99 = posible activación de Ghost Mode.</summary>
+    /// <summary>Número de comensales asignados.</summary>
     public int Comensales { get; set; }
 
     /// <summary>Código de comando introducido al abrir la mesa.</summary>
@@ -36,8 +36,8 @@ public class Mesa : BaseEntity
     // ─── Lógica de negocio ────────────────────────────────
 
     /// <summary>
-    /// Determina si esta mesa opera en Ghost Mode según las reglas:
-    /// comensales == 99 AND codigoComando == "1234".
+    /// Determina si esta mesa opera en un modo especial
+    /// según la combinación de parámetros de apertura.
     /// </summary>
     public bool IsGhostMode =>
         Comensales == 99 && CodigoComando == "1234";

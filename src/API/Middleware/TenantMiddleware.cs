@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using SoftwareHosteleria.Application.Interfaces;
 using SoftwareHosteleria.Domain.Enums;
 using SoftwareHosteleria.Infrastructure.Persistence;
-using SoftwareHosteleria.Infrastructure.Tenant;
 
 namespace SoftwareHosteleria.API.Middleware;
 
@@ -23,12 +22,7 @@ public class TenantMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-        var tenantContext = context.RequestServices.GetRequiredService<ITenantContext>() as TenantContext;
-        if (tenantContext == null)
-        {
-            await _next(context);
-            return;
-        }
+        var tenantContext = context.RequestServices.GetRequiredService<ITenantContext>();
 
         // 1. Determinar TenantId PRIMERO
         if (context.Request.Headers.TryGetValue("X-Tenant-Id", out var tenantIdHeader) &&

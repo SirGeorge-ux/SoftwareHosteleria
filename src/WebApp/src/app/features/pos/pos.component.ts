@@ -208,7 +208,7 @@ export class PosComponent implements OnInit {
         if (ticket) {
           alert(`Ticket #${ticket.numeroCorrelativo} generado correctamente.\nHash Legal: ${ticket.hashVeriFactu.substring(0, 10)}...`);
         } else {
-          alert('Mesa Fantasma facturada y evacuada.');
+          alert('Operación completada correctamente.');
         }
         this.showCheckout.set(false);
         this.mesaActiva.set(null);

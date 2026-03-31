@@ -39,7 +39,8 @@ public class Repository<T> : IRepository<T> where T : BaseEntity
 
     public virtual Task UpdateAsync(T entity)
     {
-        _context.Entry(entity).State = EntityState.Modified;
+        // DEV-09b FIX: Confiar en Change Tracker. Las entidades tracked
+        // detectan cambios autom\u00e1ticamente al llamar SaveChangesAsync.
         return Task.CompletedTask;
     }
 

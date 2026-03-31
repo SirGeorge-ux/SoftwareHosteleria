@@ -14,7 +14,7 @@ import { MesaDetalle, PedidoItem } from '../../../../core/models/mesa.model';
           <div class="ticket-mesa-info">
             <span class="ticket-mesa-num">Mesa {{ mesa.numero }}</span>
             @if (mesa.isGhostMode) {
-              <span class="ghost-badge">👻 GHOST</span>
+              <span class="mode-indicator" style="opacity: 0.6;">●</span>
             }
           </div>
           <span class="ticket-empleado">{{ mesa.nombreEmpleado || 'Sin camarero' }}</span>

@@ -33,7 +33,23 @@ public class ApplicationDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // Relación N:M explícita para Regla I (SaaS Multi-tenant)
+        // ── DEV-05 FIX: Global Query Filters por TenantId ────────────
+        // Regla I §1: "Las consultas en el DbContext deben incluir un filtro global
+        // obligatorio por TenantId; cualquier omisión es un fallo crítico de seguridad."
+        modelBuilder.Entity<Mesa>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Producto>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Categoria>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ProductoCategoria>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Empleado>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<PedidoItem>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Ticket>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<TicketLinea>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<Comanda>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<ComandaLinea>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<DeviceLicense>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<OperationalSchedule>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+
+        // ── Relación N:M explícita ───────────────────────────────────
         modelBuilder.Entity<ProductoCategoria>(entity =>
         {
             entity.HasKey(pc => new { pc.ProductoId, pc.CategoriaId });
@@ -47,19 +63,17 @@ public class ApplicationDbContext : DbContext
                 .HasForeignKey(pc => pc.CategoriaId);
         });
 
-        // Producto
+        // ── Índices únicos scoped por TenantId ───────────────────────
         modelBuilder.Entity<Producto>(entity =>
         {
             entity.HasIndex(e => new { e.TenantId, e.Nombre }).IsUnique();
         });
 
-        // Categoria
         modelBuilder.Entity<Categoria>(entity =>
         {
             entity.HasIndex(e => new { e.TenantId, e.Nombre }).IsUnique();
         });
 
-        // Mesa
         modelBuilder.Entity<Mesa>(entity =>
         {
             entity.HasIndex(e => new { e.TenantId, e.Numero }).IsUnique();

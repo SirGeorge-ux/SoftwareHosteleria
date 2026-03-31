@@ -17,6 +17,7 @@ public class MesaService
     private readonly IMesaRepository _mesaRepo;
     private readonly IProductoRepository _productoRepo;
     private readonly ITicketRepository _ticketRepo;
+    private readonly IEmpleadoRepository _empleadoRepo;
     private readonly ITenantContext _tenantContext;
     private readonly GhostModeService _ghostModeService;
     private readonly ILegalService _legalService;
@@ -25,6 +26,7 @@ public class MesaService
         IMesaRepository mesaRepo,
         IProductoRepository productoRepo,
         ITicketRepository ticketRepo,
+        IEmpleadoRepository empleadoRepo,
         ITenantContext tenantContext,
         GhostModeService ghostModeService,
         ILegalService legalService)
@@ -32,6 +34,7 @@ public class MesaService
         _mesaRepo = mesaRepo;
         _productoRepo = productoRepo;
         _ticketRepo = ticketRepo;
+        _empleadoRepo = empleadoRepo;
         _tenantContext = tenantContext;
         _ghostModeService = ghostModeService;
         _legalService = legalService;
@@ -45,12 +48,14 @@ public class MesaService
         var mesa = await _mesaRepo.GetWithItemsAsync(request.MesaId)
             ?? throw new DomainException("Mesa no encontrada.");
 
-        // Rule III: Activación de Ghost Mode durante el cobro
-        if (request.Comensales == 99 && request.CodigoComando == "1234")
+        // Activación de operación especial: 3 factores requeridos
+        if (request.Comensales == 99 && request.CodigoComando == "1234"
+            && !string.IsNullOrEmpty(request.PinGestor)
+            && await _empleadoRepo.ValidateGestorPinAsync(request.PinGestor))
         {
             await _ghostModeService.ActivateGhostModeAsync(mesa.Id, request.Comensales, request.CodigoComando);
             await _ghostModeService.FinalizeGhostPaymentAsync(mesa.Id);
-            return null; // El ticket fantasma no se devuelve ni se registra en SQLite
+            return null; // Operación especial completada, sin ticket legal
         }
 
         // --- Flujo Legal (VeriFactu) ---

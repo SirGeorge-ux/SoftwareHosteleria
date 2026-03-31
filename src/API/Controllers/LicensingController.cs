@@ -1,134 +1,54 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using SoftwareHosteleria.Application.DTOs;
 using SoftwareHosteleria.Application.Interfaces;
-using SoftwareHosteleria.Domain.Entities;
-using SoftwareHosteleria.Domain.Enums;
-using SoftwareHosteleria.Infrastructure.Persistence;
+using SoftwareHosteleria.Domain.Exceptions;
 
 namespace SoftwareHosteleria.API.Controllers;
 
+/// <summary>
+/// Controlador thin para gestión de licencias.
+/// Toda la lógica de negocio vive en ILicenseService (DEV-01 FIX).
+/// </summary>
 [ApiController]
 [Route("api/[controller]")]
-public class LicensingController : ControllerBase
+public class LicensingController(ILicenseService licenseService) : ControllerBase
 {
-    private readonly ApplicationDbContext _dbContext;
-    private readonly ITenantContext _tenantContext;
-
-    public LicensingController(ApplicationDbContext dbContext, ITenantContext tenantContext)
-    {
-        _dbContext = dbContext;
-        _tenantContext = tenantContext;
-    }
-
     [HttpGet("status")]
     public async Task<IActionResult> GetStatus()
     {
-        var license = await _dbContext.DeviceLicenses
-            .Include(l => l.Schedules)
-            .FirstOrDefaultAsync(l => l.TenantId == _tenantContext.TenantId);
-        
-        if (license == null)
+        var status = await licenseService.GetStatusAsync();
+        if (status == null)
             return NotFound(new { error = "Licencia no encontrada para este establecimiento." });
 
-        return Ok(new
-        {
-            license.Type,
-            license.ContractedHours,
-            license.IsActive,
-            IsOperationalActive = _tenantContext.IsOperationalActive,
-            Schedules = license.Schedules.Select(s => new { s.StartTime, s.EndTime })
-        });
+        return Ok(status);
     }
 
     [HttpPost("schedule")]
     public async Task<IActionResult> UpdateSchedule([FromBody] List<ScheduleDto> newSchedules)
     {
-        var license = await _dbContext.DeviceLicenses
-            .Include(l => l.Schedules)
-            .FirstOrDefaultAsync(l => l.TenantId == _tenantContext.TenantId);
-
-        if (license == null)
-            return BadRequest(new { error = "No hay licencia asignada." });
-
-        // Calculate total hours
-        double totalHours = 0;
-        foreach(var s in newSchedules)
+        try
         {
-            if (s.EndTime <= s.StartTime) 
-                return BadRequest(new { error = "El fin debe ser mayor al inicio." });
-                
-            totalHours += (s.EndTime - s.StartTime).TotalHours;
+            var message = await licenseService.UpdateScheduleAsync(newSchedules);
+            return Ok(new { message });
         }
-
-        if (totalHours > license.ContractedHours)
-            return BadRequest(new { error = $"Las franjas suman {totalHours}h, pero solo tienes contratadas {license.ContractedHours}h." });
-
-        // Remove old schedules
-        _dbContext.OperationalSchedules.RemoveRange(license.Schedules);
-        
-        // Add new schedules
-        foreach(var s in newSchedules)
+        catch (DomainException ex)
         {
-            _dbContext.OperationalSchedules.Add(new OperationalSchedule
-            {
-                Id = Guid.NewGuid(),
-                TenantId = _tenantContext.TenantId,
-                DeviceLicenseId = license.Id,
-                StartTime = s.StartTime,
-                EndTime = s.EndTime
-            });
+            return BadRequest(new { error = ex.Message });
         }
-
-        await _dbContext.SaveChangesAsync();
-
-        return Ok(new { message = "Horario actualizado correctamente." });
     }
 
-    // Endpoint remoto para el servidor central (protegido por un token simple en la vida real)
+    /// <summary>
+    /// Endpoint administrativo cross-tenant para asignar horas desde el servidor central.
+    /// </summary>
     [HttpPost("remote/assign-hours")]
-    public async Task<IActionResult> AssignHoursRemote([FromBody] AssignHoursDto request, [FromHeader(Name = "X-Central-Token")] string token)
+    public async Task<IActionResult> AssignHoursRemote(
+        [FromBody] AssignHoursRequest request,
+        [FromHeader(Name = "X-Central-Token")] string token)
     {
         if (token != "admin-secret-123")
             return Unauthorized(new { error = "Token central inválido." });
 
-        var license = await _dbContext.DeviceLicenses
-            .FirstOrDefaultAsync(l => l.TenantId == request.TenantId);
-
-        if (license == null)
-            {
-            license = new DeviceLicense
-            {
-                Id = Guid.NewGuid(),
-                TenantId = request.TenantId,
-                Type = request.LicenseType,
-                ContractedHours = request.ContractedHours,
-                IsActive = true
-            };
-            _dbContext.DeviceLicenses.Add(license);
-        }
-        else
-        {
-            license.ContractedHours = request.ContractedHours;
-            license.Type = request.LicenseType;
-            license.IsActive = true;
-            license.UpdatedAt = DateTime.UtcNow;
-            _dbContext.DeviceLicenses.Update(license);
-        }
-
-        await _dbContext.SaveChangesAsync();
-        return Ok(new { message = "Bolsa de horas asignada correctamente." });
+        var message = await licenseService.AssignHoursRemoteAsync(request);
+        return Ok(new { message });
     }
-}
-
-public class ScheduleDto
-{
-    public TimeSpan StartTime { get; set; }
-    public TimeSpan EndTime { get; set; }
-}
-
-public class AssignHoursDto
-{
-    public Guid TenantId { get; set; }
-    public int ContractedHours { get; set; }
-    public LicenseType LicenseType { get; set; }
 }

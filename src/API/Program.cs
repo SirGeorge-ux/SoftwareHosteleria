@@ -67,10 +67,20 @@ try
     {
         app.MapOpenApi();
 
-        // Crear y migrar la base de datos en desarrollo
+        // DEV-09 FIX: Usar MigrateAsync para evolución incremental del esquema.
+        // Fallback a EnsureCreated solo si no hay migraciones pendientes (nuevo dev setup).
         using var scope = app.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        await dbContext.Database.EnsureCreatedAsync();
+        var pendingMigrations = await dbContext.Database.GetPendingMigrationsAsync();
+        if (pendingMigrations.Any())
+        {
+            await dbContext.Database.MigrateAsync();
+        }
+        else if (!await dbContext.Database.CanConnectAsync() || !(await dbContext.Database.GetAppliedMigrationsAsync()).Any())
+        {
+            // Entorno de desarrollo sin migraciones: crear esquema directamente
+            await dbContext.Database.EnsureCreatedAsync();
+        }
         await DatabaseSeeder.SeedAsync(app.Services);
         
         var cats = await dbContext.Categorias.IgnoreQueryFilters().CountAsync();

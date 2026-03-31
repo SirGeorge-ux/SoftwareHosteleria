@@ -2,8 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using SoftwareHosteleria.Application.DTOs;
 using SoftwareHosteleria.Application.Interfaces;
 using SoftwareHosteleria.Domain.Enums;
-using SoftwareHosteleria.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
 
 namespace SoftwareHosteleria.API.Controllers;
 
