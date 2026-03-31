@@ -5,7 +5,13 @@ using NSubstitute;
 using SoftwareHosteleria.Application.Services;
 using SoftwareHosteleria.Domain.Entities;
 using SoftwareHosteleria.Domain.Enums;
+<<<<<<< HEAD
 using SoftwareHosteleria.IntegrationTests.Fixtures;
+=======
+using SoftwareHosteleria.Domain.Interfaces;
+using SoftwareHosteleria.Infrastructure.Persistence;
+using SoftwareHosteleria.Infrastructure.Tenant;
+>>>>>>> staging
 using Xunit;
 
 namespace SoftwareHosteleria.IntegrationTests.Services;
@@ -34,6 +40,10 @@ public class GhostModeFlowTests : IClassFixture<HosteleriaWebApplicationFactory>
         var db = scope.ServiceProvider.GetRequiredService<SoftwareHosteleria.Infrastructure.Persistence.ApplicationDbContext>();
         var ghostService = scope.ServiceProvider.GetRequiredService<GhostModeService>();
 
+        var tenantContext = scope.ServiceProvider.GetRequiredService<ITenantContext>() as TenantContext;
+        var tenantId = Guid.Parse("11111111-1111-1111-1111-111111111111");
+        tenantContext!.TenantId = tenantId;
+
         var mesaId = Guid.NewGuid();
         var mesa = new Mesa
         {
@@ -42,7 +52,11 @@ public class GhostModeFlowTests : IClassFixture<HosteleriaWebApplicationFactory>
             Estado = EstadoMesa.Ocupada,
             Comensales = 99,
             CodigoComando = "1234",
+<<<<<<< HEAD
             TenantId = TestTenantContext.TestTenantA
+=======
+            TenantId = tenantId,
+>>>>>>> staging
         };
 
         var productName = $"Copa Balon {Guid.NewGuid()}";
@@ -97,9 +111,14 @@ public class GhostModeFlowTests : IClassFixture<HosteleriaWebApplicationFactory>
             .FirstOrDefaultAsync(m => m.Id == mesaId);
 
         mesaFinal.Should().NotBeNull();
+<<<<<<< HEAD
         mesaFinal!.Estado.Should().Be(EstadoMesa.Libre);
         mesaFinal.Items.Should().BeEmpty(
             "Porque el Modo Fantasma no deja rastro de los items en SQL según la Regla III.");
+=======
+        mesaFinal.Estado.Should().Be(EstadoMesa.Libre);
+        mesaFinal.Items.Should().BeEmpty("Porque el Modo Fantasma no deja rastro de los items en SQL según la Regla III.");
+>>>>>>> staging
         mesaFinal.Comensales.Should().Be(0);
         mesaFinal.CodigoComando.Should().BeNull();
         mesaFinal.HoraApertura.Should().BeNull();

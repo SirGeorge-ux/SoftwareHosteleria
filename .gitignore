@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Archivos Temporales de Pruebas y Errores
 test_*.txt
 ghost_test_output.txt
@@ -18,3 +19,18 @@ obj/
 node_modules/
 dist/
 .angular/
+=======
+.vs/
+.idea/
+*.sln.iml
+.vscode/
+
+bin/
+obj/
+out/
+
+.DS_Store
+Thumbs.db
+
+publish/
+>>>>>>> staging
