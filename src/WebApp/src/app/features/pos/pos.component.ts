@@ -206,7 +206,12 @@ export class PosComponent implements OnInit {
     this.mesaService.facturar(request).subscribe({
       next: (ticket) => {
         if (ticket) {
-          alert(`Ticket #${ticket.numeroCorrelativo} generado correctamente.\nHash Legal: ${ticket.hashVeriFactu.substring(0, 10)}...`);
+          alert(
+            `✅ Factura ${ticket.numeroFacturaCompleto} generada.\n` +
+            `Emisor: ${ticket.razonSocialEmisor ?? 'N/A'} (${ticket.cifNifEmisor ?? 'N/A'})\n` +
+            `Total: ${ticket.total.toFixed(2)}€ (Base: ${ticket.baseImponible.toFixed(2)}€ + IVA: ${ticket.totalIVA.toFixed(2)}€)\n` +
+            `Hash VeriFactu: ${ticket.hashVeriFactu.substring(0, 16)}...`
+          );
         } else {
           alert('Operación completada correctamente.');
         }

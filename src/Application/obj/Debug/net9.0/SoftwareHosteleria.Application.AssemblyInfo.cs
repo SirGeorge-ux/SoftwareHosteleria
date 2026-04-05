@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SoftwareHosteleria.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b6b32d728b5109eba1c67f17bf9b3d256444975b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+75f622462119bdd96df770a367beffbbd7364eff")]
 [assembly: System.Reflection.AssemblyProductAttribute("SoftwareHosteleria.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SoftwareHosteleria.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

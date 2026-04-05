@@ -65,7 +65,13 @@ export interface FacturarMesaRequest {
 export interface TicketDto {
   id: string;
   numeroCorrelativo: number;
+  numeroFacturaCompleto: string;
   total: number;
+  baseImponible: number;
+  totalIVA: number;
   hashVeriFactu: string;
+  razonSocialEmisor: string | null;
+  cifNifEmisor: string | null;
+  codigoQR: string | null;
 }
 

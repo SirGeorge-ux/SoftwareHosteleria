@@ -12,35 +12,33 @@ namespace SoftwareHosteleria.Application.Services;
 /// Servicio de aplicación para la gestión de mesas.
 /// Coordina operaciones de abrir, cerrar, añadir productos y facturar.
 /// Valida restricciones de licencia antes de ejecutar acciones.
+/// Delega la facturación legal al BillingService (Stream A).
 /// </summary>
 public class MesaService
 {
     private readonly IMesaRepository _mesaRepo;
     private readonly IProductoRepository _productoRepo;
-    private readonly ITicketRepository _ticketRepo;
     private readonly IEmpleadoRepository _empleadoRepo;
     private readonly ITenantContext _tenantContext;
     private readonly SystemDiagnosticService _diagnosticService;
-    private readonly ILegalService _legalService;
+    private readonly IBillingService _billingService;
     private readonly DiagnosticSettings _settings;
 
     public MesaService(
         IMesaRepository mesaRepo,
         IProductoRepository productoRepo,
-        ITicketRepository ticketRepo,
         IEmpleadoRepository empleadoRepo,
         ITenantContext tenantContext,
         SystemDiagnosticService diagnosticService,
-        ILegalService legalService,
+        IBillingService billingService,
         IOptions<DiagnosticSettings> options)
     {
         _mesaRepo = mesaRepo;
         _productoRepo = productoRepo;
-        _ticketRepo = ticketRepo;
         _empleadoRepo = empleadoRepo;
         _tenantContext = tenantContext;
         _diagnosticService = diagnosticService;
-        _legalService = legalService;
+        _billingService = billingService;
         _settings = options.Value;
     }
 
@@ -65,46 +63,27 @@ public class MesaService
             }
         }
 
-        // --- Flujo Legal (VeriFactu) ---
-        var total = mesa.Items.Sum(i => i.Subtotal);
-        var numeroCorrelativo = await _ticketRepo.GetSiguienteNumeroCorrelativoAsync();
-        var fecha = DateTime.UtcNow;
+        // ── Flujo Legal (VeriFactu) — Delegado al BillingService ────
+        var ticket = await _billingService.GenerateInvoiceAsync(mesa, request.MetodoPago, null);
 
-        // Rule IV: Encadenamiento de hashes
-        var hashAnterior = await _legalService.GetLastTicketHashAsync(_tenantContext.TenantId.ToString());
-        var hashActual = await _legalService.GenerateTicketHashAsync(numeroCorrelativo, total, hashAnterior, fecha);
-
-        var ticket = new Ticket
-        {
-            Id = Guid.NewGuid(),
-            TenantId = _tenantContext.TenantId,
-            MesaId = mesa.Id,
-            NumeroMesa = mesa.Numero,
-            NumeroCorrelativo = numeroCorrelativo,
-            Total = total,
-            MetodoPago = request.MetodoPago,
-            HashAnterior = hashAnterior,
-            HashActual = hashActual,
-            FechaEmision = fecha,
-            Lineas = mesa.Items.Select(i => new TicketLinea
-            {
-                Id = Guid.NewGuid(),
-                TenantId = _tenantContext.TenantId,
-                NombreProducto = i.NombreProducto,
-                Cantidad = i.Cantidad,
-                PrecioUnitario = i.PrecioUnitario,
-                Subtotal = i.Subtotal
-            }).ToList()
-        };
-
-        await _ticketRepo.AddAsync(ticket);
-        
-        // Liberar mesa en SQLite
+        // Liberar mesa tras facturación exitosa
         mesa.Liberar();
         await _mesaRepo.SaveChangesAsync();
 
-        return new TicketDto(ticket.Id, ticket.NumeroCorrelativo, ticket.Total, ticket.HashActual);
+        return new TicketDto(
+            ticket.Id,
+            ticket.NumeroCorrelativo,
+            ticket.NumeroFacturaCompleto,
+            ticket.Total,
+            ticket.BaseImponible,
+            ticket.TotalIVA,
+            ticket.HashActual,
+            ticket.RazonSocialEmisor,
+            ticket.CifNifEmisor,
+            ticket.CodigoQR
+        );
     }
+
 
     public async Task<IReadOnlyList<MesaDto>> GetAllAsync()
     {

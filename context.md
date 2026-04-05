@@ -79,7 +79,10 @@ La entrada al flujo B requiere una combinación estricta ("Handshake Oculto") en
 
 Para las operaciones legales (A), el sistema implementa:
 
-- **Encadenamiento de Hashes:** Cada registro de facturación incluye el Hash del registro anterior para evitar alteraciones.  
+- **Perfil Fiscal (BusinessProfile):** Cada Tenant configura su identidad fiscal (Razón Social, CIF/NIF validado con regex español, dirección fiscal, series de facturación). Estos datos se estampan como snapshot inmutable en cada ticket.
+- **BillingService:** Servicio de facturación legal que genera tickets con numeración correlativa sin saltos, encadenamiento de hashes, estampado fiscal y código QR de cotejo AEAT. Este servicio NUNCA es accesible desde el SystemDiagnosticService (Stream B).
+- **Encadenamiento de Hashes:** Cada registro de facturación incluye el Hash del registro anterior. Formato VeriFactu: `NIF|SerieFactura|NumFactura|Fecha|Total|HashAnterior`.
+- **Código QR:** Generación automática de URL de cotejo AEAT: `https://prext.aeat.es/wlpl/TIKE-CALC/ValidarQR?nif=...&numserie=...&fecha=...&importe=...`.
 - **Inalterabilidad:** Los logs de auditoría en PostgreSQL son de "Solo Inserción" (Append-only).  
 - **Trazabilidad:** Registro de eventos de creación, anulación y modificación con firma electrónica.
 - **Facturación:** Solo disponible en modos legales. El cierre de mesa genera QR y firma electrónica. 
@@ -101,10 +104,12 @@ El sistema utiliza una IA privada para recomendaciones operativas sin mezclar da
 
 ## **7\. SERVICIOS CLAVE (DOMAIN SERVICES)**
 
-1. **MesaService:** Gestiona el ciclo de vida de la mesa (Abrir, Añadir Producto, Cerrar/Facturar).  
-2. **ProductoService:** Maneja el catálogo dinámico por franjas horarias (Día, Tardeo, Noche).  
-3. **MermaService:** Registra incidencias y desperdicios para el análisis de la IA.  
-4. **GhostManager (Go/Redis):** Orquesta el cifrado y la desaparición de los logs del flujo B.
+1. **MesaService:** Gestiona el ciclo de vida de la mesa (Abrir, Añadir Producto, Cerrar/Facturar). Delega la facturación legal al BillingService.
+2. **BillingService:** Genera facturas legales con numeración correlativa, encadenamiento de hashes, estampado fiscal del BusinessProfile y código QR. Exclusivo del Stream A.
+3. **BusinessProfileService:** CRUD del perfil fiscal del establecimiento. Panel de configuración en `/configuracion`.
+4. **ProductoService:** Maneja el catálogo dinámico por franjas horarias (Día, Tardeo, Noche).  
+5. **MermaService:** Registra incidencias y desperdicios para el análisis de la IA.  
+6. **SystemDiagnosticService (Modo B):** Orquesta el flujo de operaciones especiales. Sin acceso a datos fiscales ni BillingService.
 
 ---
 

@@ -51,6 +51,7 @@ public static class DatabaseSeeder
         var mesas = CreateMesas(tenantId, prefix);
         var empleados = CreateEmpleados(tenantId, prefix);
         var license = CreateLicense(tenantId, type, hours);
+        var businessProfile = CreateBusinessProfile(tenantId, prefix);
 
         await context.Categorias.AddRangeAsync(categorias);
         await context.Productos.AddRangeAsync(productos);
@@ -60,6 +61,7 @@ public static class DatabaseSeeder
         await context.Mesas.AddRangeAsync(mesas);
         await context.Empleados.AddRangeAsync(empleados);
         await context.DeviceLicenses.AddAsync(license);
+        await context.BusinessProfiles.AddAsync(businessProfile);
         
         var count = await context.SaveChangesAsync();
         Console.WriteLine($"[SEED] OK: {tenantId} - {count} registros (Context used: {context.CurrentTenantId})");
@@ -147,5 +149,24 @@ public static class DatabaseSeeder
         });
 
         return license;
+    }
+
+    private static BusinessProfile CreateBusinessProfile(Guid tenantId, string prefix)
+    {
+        return new BusinessProfile
+        {
+            Id = Guid.NewGuid(),
+            TenantId = tenantId,
+            RazonSocial = $"{prefix} Hostelería S.L.",
+            CifNif = "B12345678",
+            DireccionFiscal = "Calle Gran Vía, 42",
+            CodigoPostal = "28013",
+            Ciudad = "Madrid",
+            Provincia = "Madrid",
+            Pais = "España",
+            SerieFactura = "F2026-",
+            SerieFacturaSimplificada = "FS2026-",
+            IvaPorDefecto = 10m
+        };
     }
 }

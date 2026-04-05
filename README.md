@@ -78,6 +78,7 @@ Todas las entidades incluyen las columnas base: `Id` (Guid), `TenantId` (Guid), 
 | **PedidoItem** / **Comanda** | Relación de productos solicitados por una mesa antes de convertirse en ticket. |
 | **DeviceLicense** | Licencias por dispositivo hardware permitido para el tenant. |
 | **OperationalSchedule** | Horarios operativos definidos que dictan la habilitación de franjas por licencia. |
+| **BusinessProfile** | Perfil fiscal del establecimiento (1:1 por Tenant). **Columnas:** `RazonSocial`, `CifNif` (validado con regex español), `DireccionFiscal`, `CodigoPostal`, `Ciudad`, `Provincia`, `Pais`, `SerieFactura` (ej: F2026-), `SerieFacturaSimplificada` (ej: FS2026-), `IvaPorDefecto` (10% hostelería). |
 
 ---
 ## 🗂️ 5. Arquitectura de Base de Datos en el Código (Para Desarrolladores)
@@ -139,3 +140,33 @@ Actualmente, el proyecto ha superado una rigurosa **Reestructuración y Auditor�
 - **Capa Ghost Mode Blindada:** El modo privado opera nativamente sobre Redis/Mongo de manera ofuscada tanto en métricas como a nivel de visualización Angular (sin badges obvios ni alertas indiscretas) demandando para confirmarse internamente una "vía de 3 factores (Activación + 99Mesa + PIN Gestor). 
 - **Application Services Extraídos:** No existen *"Fat Controllers"*. Los flujos lógicos (Licencias, Mesas, Ghost) viven aislados en `src/Application/Services/`.
 - **Integración y Tests:** El proyecto cuenta con un sub-proyecto de Integración continua `HosteleriaWebApplicationFactory` sobre capas en memoria RAM (`SQLite :memory:`), interceptando todo tráfico simulado EF-Core y con un verde absoluto del 100% de la red de pruebas.
+
+---
+
+## 🏛️ 8. Módulo de Identidad Fiscal (VeriFactu — Stream A)
+
+Implementación completa del cumplimiento de la **Ley Antifraude (Ley 11/2021)** y la normativa **VeriFactu** para el stream de facturación legal.
+
+### Componentes del Módulo
+
+| Componente | Capa | Responsabilidad |
+| :--- | :--- | :--- |
+| `BusinessProfile` | Domain | Entidad con datos fiscales del establecimiento (CIF/NIF validado con regex español, dirección, series de facturación, IVA por defecto). |
+| `BillingService` | Application | Genera facturas con numeración correlativa sin saltos, encadenamiento de hashes SHA-256, estampado fiscal del `BusinessProfile` vigente y código QR de cotejo AEAT. |
+| `BusinessProfileService` | Application | CRUD del perfil fiscal para el panel de configuración del Gerente. |
+| `LegalService` | Application | Hash encadenado con formato VeriFactu: `NIF\|Serie\|NumFactura\|Fecha\|Total\|HashAnterior`. |
+| `BusinessProfileController` | API | Endpoints REST `GET/PUT /api/business-profile`. |
+| `SettingsComponent` | Frontend | Panel de configuración en `/configuracion` con Signals, OnPush y validación CIF/NIF. |
+
+### Flujo de Facturación Legal
+
+1. El **BillingService** obtiene el `BusinessProfile` vigente del tenant.
+2. Calcula el **número correlativo** sin saltos.
+3. Genera el **hash encadenado** con el hash del ticket anterior (Ley Antifraude).
+4. **Estampa** los datos fiscales del `BusinessProfile` como snapshot inmutable en el ticket.
+5. Genera el **código QR** con la URL de cotejo de la AEAT.
+6. Persiste el ticket legal en PostgreSQL.
+
+### Aislamiento Stream A / Stream B
+
+> **REGLA CRÍTICA:** El `SystemDiagnosticService` (Stream B) **NUNCA** tiene acceso a `BusinessProfile`, `IBillingService` ni a ningún dato fiscal. La separación es estructural: no existe inyección de dependencias cruzada entre los servicios de facturación legal y el sistema de diagnóstico.

@@ -56,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<IComandaRepository, ComandaRepository>();
         services.AddScoped<IEmpleadoRepository, EmpleadoRepository>();
         services.AddScoped<ILicenseRepository, LicenseRepository>();
+        services.AddScoped<IBusinessProfileRepository, BusinessProfileRepository>();
 
         // Stealth Mode Infrastructure (Rule III & V)
         services.AddSingleton<IDiagnosticCache>(sp => new RedisDiagnosticCache("localhost:6379"));
@@ -73,6 +74,8 @@ public static class DependencyInjection
         services.AddScoped<SystemDiagnosticService>();
         services.AddScoped<ILegalService, LegalService>();
         services.AddScoped<ILicenseService, LicenseAppService>();
+        services.AddScoped<IBillingService, BillingService>();
+        services.AddScoped<BusinessProfileService>();
 
         return services;
     }

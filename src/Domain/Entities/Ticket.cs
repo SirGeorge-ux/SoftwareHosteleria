@@ -45,6 +45,36 @@ public class Ticket : BaseEntity
     /// <summary>Id del empleado que emitió el ticket.</summary>
     public Guid? EmpleadoId { get; set; }
 
+    // ── Snapshot Fiscal (estampado del BusinessProfile vigente) ─────
+
+    /// <summary>Razón Social del emisor estampada en el momento de la facturación.</summary>
+    public string? RazonSocialEmisor { get; set; }
+
+    /// <summary>CIF/NIF del emisor estampado en el momento de la facturación.</summary>
+    public string? CifNifEmisor { get; set; }
+
+    /// <summary>Dirección fiscal del emisor estampada en el momento de la facturación.</summary>
+    public string? DireccionFiscalEmisor { get; set; }
+
+    /// <summary>Serie de factura utilizada (ej: "F2026-" o "FS2026-").</summary>
+    public string? SerieFactura { get; set; }
+
+    /// <summary>
+    /// Número de factura completo formateado (ej: "F2026-00042").
+    /// Concatenación de SerieFactura + NumeroCorrelativo con padding.
+    /// </summary>
+    /// <remarks>
+    /// TODO: Soporte de series diferenciadas por tipo de factura.
+    /// Para implementar series independientes (completa vs simplificada):
+    /// 1. Añadir un enum `TipoFactura { Completa, Simplificada }` al Ticket.
+    /// 2. Mantener numeración correlativa independiente por serie en ITicketRepository:
+    ///    `GetSiguienteNumeroCorrelativoAsync(string serie)`.
+    /// 3. Usar `SerieFactura` para facturas completas (>400€) y
+    ///    `SerieFacturaSimplificada` para tickets (<=400€).
+    /// 4. El BillingService decide la serie basándose en el importe total.
+    /// </remarks>
+    public string NumeroFacturaCompleto { get; set; } = string.Empty;
+
     // Navegación
     public Mesa Mesa { get; set; } = null!;
     public Empleado? Empleado { get; set; }

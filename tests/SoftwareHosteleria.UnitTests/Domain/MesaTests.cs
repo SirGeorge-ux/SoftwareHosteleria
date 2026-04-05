@@ -42,7 +42,7 @@ public class MesaTests
     }
 
     [Fact]
-    public void IsGhostMode_ConCodigoYComensalesCorrectos_DebeSerTrue()
+    public void ValidateSpecialContext_ConCodigoYComensalesCorrectos_DebeSerTrue()
     {
         // Arrange
         var mesa = new Mesa { Numero = 1 };
@@ -51,11 +51,11 @@ public class MesaTests
         mesa.Abrir(99, "1234", Guid.NewGuid());
 
         // Assert
-        mesa.IsGhostMode.Should().BeTrue();
+        mesa.ValidateSpecialContext(99, "1234").Should().BeTrue();
     }
 
     [Fact]
-    public void IsGhostMode_ConComensalesIncorrectos_DebeSerFalse()
+    public void ValidateSpecialContext_ConComensalesIncorrectos_DebeSerFalse()
     {
         // Arrange
         var mesa = new Mesa { Numero = 1 };
@@ -64,7 +64,7 @@ public class MesaTests
         mesa.Abrir(5, "1234", Guid.NewGuid());
 
         // Assert
-        mesa.IsGhostMode.Should().BeFalse();
+        mesa.ValidateSpecialContext(99, "1234").Should().BeFalse();
     }
 
     [Fact]
@@ -181,5 +181,4 @@ public class MesaTests
         mesa.HoraCierre.Should().BeNull();
         mesa.Items.Should().BeEmpty();
     }
-}
 }

@@ -26,6 +26,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<TicketLinea> TicketLineas => Set<TicketLinea>();
     public DbSet<Comanda> Comandas => Set<Comanda>();
     public DbSet<ComandaLinea> ComandaLineas => Set<ComandaLinea>();
+    public DbSet<BusinessProfile> BusinessProfiles => Set<BusinessProfile>();
 
     public Guid CurrentTenantId => _tenantContext.TenantId;
 
@@ -48,6 +49,7 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<ComandaLinea>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
         modelBuilder.Entity<DeviceLicense>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
         modelBuilder.Entity<OperationalSchedule>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
+        modelBuilder.Entity<BusinessProfile>().HasQueryFilter(e => e.TenantId == CurrentTenantId);
 
         // ── Relación N:M explícita ───────────────────────────────────
         modelBuilder.Entity<ProductoCategoria>(entity =>
@@ -77,6 +79,12 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Mesa>(entity =>
         {
             entity.HasIndex(e => new { e.TenantId, e.Numero }).IsUnique();
+        });
+
+        // Un único BusinessProfile por Tenant (1:1)
+        modelBuilder.Entity<BusinessProfile>(entity =>
+        {
+            entity.HasIndex(e => e.TenantId).IsUnique();
         });
     }
 

@@ -3,31 +3,30 @@ using SoftwareHosteleria.Domain.Interfaces;
 
 namespace SoftwareHosteleria.Application.Services;
 
-public class LegalService : ILegalService
+/// <summary>
+/// Implementación del servicio de cumplimiento legal VeriFactu.
+/// Genera hashes encadenados con formato normativo para el Stream A.
+/// </summary>
+public class LegalService(IEncryptionService encryptionService, ITicketRepository ticketRepo) : ILegalService
 {
-    private readonly IEncryptionService _encryptionService;
-    private readonly ITicketRepository _ticketRepo;
-
-    public LegalService(IEncryptionService encryptionService, ITicketRepository ticketRepo)
+    public async Task<string> GenerateTicketHashAsync(
+        string? cifNif, string serieFactura, long numeroCorrelativo,
+        decimal total, string? hashAnterior, DateTime fecha)
     {
-        _encryptionService = encryptionService;
-        _ticketRepo = ticketRepo;
-    }
+        // Formato VeriFactu de encadenamiento de registros:
+        // "NIF|SerieFactura|NumFactura|Fecha|Hora|ImporteTotal|HashAnterior"
+        // Este formato garantiza que la alteración de cualquier campo rompe la cadena.
+        var dataToHash = $"{cifNif ?? ""}|{serieFactura}|{numeroCorrelativo}|" +
+                         $"{fecha:yyyy-MM-ddTHH:mm:ss}|{total}|{hashAnterior ?? ""}";
 
-    public async Task<string> GenerateTicketHashAsync(long numeroCorrelativo, decimal total, string? hashAnterior, DateTime fecha)
-    {
-        // Rule IV: Encadenamiento de registros mediante Hash (Ticket anterior + Ticket actual)
-        // Formato simplificado VeriFactu: "NIF|NumSerie|NumFactura|Fecha|Hora|ImporteTotal|HashAnterior"
-        var dataToHash = $"{numeroCorrelativo}|{fecha:yyyy-MM-ddTHH:mm:ss}|{total}|{hashAnterior ?? ""}";
-        
-        // Rule V: Go se encargará del cifrado/hashing
-        return await _encryptionService.GenerateHashAsync(dataToHash);
+        // Delegación al servicio de Go para hashing SHA-256
+        return await encryptionService.GenerateHashAsync(dataToHash);
     }
 
     public async Task<string> GetLastTicketHashAsync(string tenantId)
     {
         // Obtener el último ticket emitido por este tenant para el encadenamiento
-        var lastTicket = await _ticketRepo.GetUltimoTicketAsync();
+        var lastTicket = await ticketRepo.GetUltimoTicketAsync();
         return lastTicket?.HashActual ?? string.Empty;
     }
 }

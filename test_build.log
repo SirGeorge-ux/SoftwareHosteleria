@@ -1,0 +1,11 @@
+  SoftwareHosteleria.Domain -> P:\programar\SoftwareHosteleriaV2\src\Domain\bin\Debug\net9.0\SoftwareHosteleria.Domain.dll
+  SoftwareHosteleria.Application -> P:\programar\SoftwareHosteleriaV2\src\Application\bin\Debug\net9.0\SoftwareHosteleria.Application.dll
+P:\programar\SoftwareHosteleriaV2\tests\SoftwareHosteleria.UnitTests\Domain\MesaTests.cs(185,1): error CS1022: Se esperaba una definici├│n de tipo o espacio de nombres, o el fin del archivo [P:\programar\SoftwareHosteleriaV2\tests\SoftwareHosteleria.UnitTests\SoftwareHosteleria.UnitTests.csproj]
+
+ERROR al compilar.
+
+P:\programar\SoftwareHosteleriaV2\tests\SoftwareHosteleria.UnitTests\Domain\MesaTests.cs(185,1): error CS1022: Se esperaba una definici├│n de tipo o espacio de nombres, o el fin del archivo [P:\programar\SoftwareHosteleriaV2\tests\SoftwareHosteleria.UnitTests\SoftwareHosteleria.UnitTests.csproj]
+    0 Advertencia(s)
+    1 Errores
+
+Tiempo transcurrido 00:00:01.62
