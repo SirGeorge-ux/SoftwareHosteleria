@@ -12,7 +12,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - ./.docker-data/postgres:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data # [MODIFICADO: Named Volume]
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
@@ -20,7 +20,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # Stream B: Analítica y Dato B (Cifrado)
+  # Stream B: Analítica y Dato B (Cifrado) 
   mongodb:
     image: mongo:7.0
     container_name: hosteleria_mongodb
@@ -30,10 +30,10 @@ services:
     ports:
       - "27017:27017"
     volumes:
-      - ./.docker-data/mongodb:/data/db
+      - mongodb_data:/data/db # [MODIFICADO: Named Volume]
     restart: unless-stopped
 
-  # Buffer Volátil: Ghost Mode RAM (Volátil)
+  # Buffer Volátil: Shadow Mode (Ghost)
   redis:
     image: redis:7.2-alpine
     container_name: hosteleria_redis
@@ -41,5 +41,11 @@ services:
     ports:
       - "6379:6379"
     volumes:
-      - ./.docker-data/redis:/data
+      - redis_data:/data # [MODIFICADO: Named Volume]
     restart: unless-stopped
+
+# Definición de volúmenes gestionados por Docker
+volumes:
+  postgres_data:
+  mongodb_data:
+  redis_data:
