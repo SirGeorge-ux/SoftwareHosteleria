@@ -77,4 +77,52 @@ public class RedisDiagnosticCacheBufferTests
         await act.Should().NotThrowAsync();
         await act.Should().NotThrowAsync();
     }
+
+    [Fact]
+    public async Task PushMetric_WhenRedisTimeout_BuffersMetric()
+    {
+        _dbMock.ListRightPushAsync(Arg.Any<RedisKey>(), Arg.Any<RedisValue>())
+            .ThrowsAsync(new RedisTimeoutException("Timeout"));
+
+        await _cache.PushMetricAsync("tenant-1", "EVT:7A:timeout-test");
+
+        // Should not throw
+        // Next successful call should drain + write
+        _dbMock.ClearReceivedCalls();
+        _dbMock.ListRightPushAsync(Arg.Any<RedisKey>(), Arg.Any<RedisValue>()).Returns(1);
+
+        await _cache.PushMetricAsync("tenant-1", "EVT:7F:timeout-test");
+
+        await _dbMock.Received(2).ListRightPushAsync(
+            (RedisKey)"metrics:tenant-1", Arg.Any<RedisValue>());
+    }
+
+    [Fact]
+    public async Task PushMetric_BufferDoesNotDrain_WhenRedisStaysDown()
+    {
+        // Fill buffer with 2 failed metrics
+        _dbMock.ListRightPushAsync(Arg.Any<RedisKey>(), Arg.Any<RedisValue>())
+            .ThrowsAsync(new RedisException("Connection refused"));
+        await _cache.PushMetricAsync("tenant-1", "EVT:7A:1");
+        await _cache.PushMetricAsync("tenant-1", "EVT:7A:2");
+
+        // Third call also fails — buffer should NOT drain (re-enqueue + stop)
+        _dbMock.ClearReceivedCalls();
+        await _cache.PushMetricAsync("tenant-1", "EVT:7A:3");
+
+        // Verify it tried to drain but failed
+        await _dbMock.Received(1).ListRightPushAsync(
+            (RedisKey)"metrics:tenant-1", Arg.Any<RedisValue>());
+        // Only the first buffered item was attempted, then it stopped
+    }
+
+    [Fact]
+    public async Task PushMetric_NonRedisException_Propagates()
+    {
+        _dbMock.ListRightPushAsync(Arg.Any<RedisKey>(), Arg.Any<RedisValue>())
+            .ThrowsAsync(new ArgumentException("Invalid key"));
+
+        var act = () => _cache.PushMetricAsync("tenant-1", "EVT:7A:test");
+        await act.Should().ThrowAsync<ArgumentException>();
+    }
 }
