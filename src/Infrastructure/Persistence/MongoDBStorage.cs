@@ -7,10 +7,9 @@ public class MongoDBStorage : IMongoStorage
 {
     private readonly IMongoCollection<EncryptedTicketDocument> _collection;
 
-    public MongoDBStorage(string connectionString = "mongodb://localhost:27017")
+    public MongoDBStorage(IMongoClient mongoClient)
     {
-        var client = new MongoClient(connectionString);
-        var database = client.GetDatabase("SoftwareHosteleriaGhost");
+        var database = mongoClient.GetDatabase("SoftwareHosteleriaGhost");
         _collection = database.GetCollection<EncryptedTicketDocument>("TicketsCifrados");
     }
 

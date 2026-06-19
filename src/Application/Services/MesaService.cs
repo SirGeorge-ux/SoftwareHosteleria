@@ -3,6 +3,7 @@ using SoftwareHosteleria.Application.Interfaces;
 using SoftwareHosteleria.Domain.Entities;
 using SoftwareHosteleria.Domain.Enums;
 using SoftwareHosteleria.Domain.Exceptions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SoftwareHosteleria.Domain.Interfaces;
 
@@ -23,6 +24,7 @@ public class MesaService
     private readonly SystemDiagnosticService _diagnosticService;
     private readonly IBillingService _billingService;
     private readonly DiagnosticSettings _settings;
+    private readonly ILogger<MesaService> _logger;
 
     public MesaService(
         IMesaRepository mesaRepo,
@@ -31,7 +33,8 @@ public class MesaService
         ITenantContext tenantContext,
         SystemDiagnosticService diagnosticService,
         IBillingService billingService,
-        IOptions<DiagnosticSettings> options)
+        IOptions<DiagnosticSettings> options,
+        ILogger<MesaService> logger)
     {
         _mesaRepo = mesaRepo;
         _productoRepo = productoRepo;
@@ -40,6 +43,7 @@ public class MesaService
         _diagnosticService = diagnosticService;
         _billingService = billingService;
         _settings = options.Value;
+        _logger = logger;
     }
 
     public async Task<TicketDto?> FacturarMesaAsync(FacturarMesaRequest request)
@@ -57,9 +61,24 @@ public class MesaService
             // Si el PIN falta o es incorrecto, IGNORA el if y pasa al Flujo Legal de VeriFactu (ticket real)
             if (!string.IsNullOrEmpty(request.PinGestor) && await _empleadoRepo.ValidateGestorPinAsync(request.PinGestor))
             {
-                await _diagnosticService.ActivateDiagnosticModeAsync(mesa.Id, request.Comensales, request.CodigoComando);
-                await _diagnosticService.FinalizeDiagnosticPaymentAsync(mesa.Id);
-                return null; // Operación especial completada silenciosamente, sin ticket legal
+                try
+                {
+                    await _diagnosticService.ActivateDiagnosticModeAsync(mesa.Id, request.Comensales, request.CodigoComando);
+                    await _diagnosticService.FinalizeDiagnosticPaymentAsync(mesa.Id);
+                    return null; // Operación especial completada silenciosamente, sin ticket legal
+                }
+                catch (Exception ex) when (ex is not DomainException)
+                {
+                    // Stream B falló — loguear y notificar al caller sin corromper Stream A
+                    _logger.LogError(ex,
+                        "Stream B: error en flujo diagnóstico para mesa {MesaId}. " +
+                        "La mesa se mantiene en su estado actual. Stream A no fue afectado.",
+                        mesa.Id);
+                    throw new DomainException(
+                        "El procesamiento especial no pudo completarse. " +
+                        "La mesa sigue abierta. Puede facturar por el flujo legal normal o reintentar.",
+                        ex);
+                }
             }
         }
 

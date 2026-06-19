@@ -15,7 +15,7 @@ namespace SoftwareHosteleria.IntegrationTests.Fixtures;
 /// Factory personalizada que reconfigura la aplicación para tests de integración:
 ///   1. Reemplaza el DbContext de producción con SQLite In-Memory (conexión persistente).
 ///   2. Inyecta un TestTenantContext controlable en vez del middleware real.
-///   3. Sustituye IGhostStorage, IMongoStorage e IEncryptionService con NSubstitute mocks
+///   3. Sustituye IDiagnosticCache, IMongoStorage e IEncryptionService con NSubstitute mocks
 ///      para evitar dependencias de Redis, MongoDB y el microservicio Go.
 ///   4. Sustituye ILegalService para desacoplar del servicio de cifrado externo.
 ///
@@ -30,10 +30,10 @@ public class HosteleriaWebApplicationFactory : WebApplicationFactory<Program>
     public TestTenantContext TenantContext { get; } = new();
 
     // ─── Mocks de infraestructura externa (Rule III & V) ─────
-    public IGhostStorage GhostStorageMock { get; } = Substitute.For<IGhostStorage>();
     public IMongoStorage MongoStorageMock { get; } = Substitute.For<IMongoStorage>();
     public IEncryptionService EncryptionServiceMock { get; } = Substitute.For<IEncryptionService>();
     public ILegalService LegalServiceMock { get; } = Substitute.For<ILegalService>();
+    public IDiagnosticCache DiagnosticCacheMock { get; } = Substitute.For<IDiagnosticCache>();
 
     public HosteleriaWebApplicationFactory()
     {
@@ -68,9 +68,6 @@ public class HosteleriaWebApplicationFactory : WebApplicationFactory<Program>
             services.AddScoped<ITenantContext>(_ => TenantContext);
 
             // ── 3. Reemplazar servicios de infraestructura externa ──
-            services.RemoveAll<IGhostStorage>();
-            services.AddSingleton(GhostStorageMock);
-
             services.RemoveAll<IMongoStorage>();
             services.AddSingleton(MongoStorageMock);
 
@@ -79,6 +76,10 @@ public class HosteleriaWebApplicationFactory : WebApplicationFactory<Program>
 
             services.RemoveAll<ILegalService>();
             services.AddSingleton(LegalServiceMock);
+
+            // ── Replace IDiagnosticCache to avoid Redis dependency ──
+            services.RemoveAll<IDiagnosticCache>();
+            services.AddSingleton(DiagnosticCacheMock);
 
             // ── 4. Crear esquema en la BD efímera ──────────────────
             var sp = services.BuildServiceProvider();

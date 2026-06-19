@@ -3,6 +3,7 @@ using SoftwareHosteleria.Domain.Entities;
 using SoftwareHosteleria.Domain.Enums;
 using SoftwareHosteleria.Domain.Interfaces;
 
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using SoftwareHosteleria.Application.DTOs;
 
@@ -16,6 +17,7 @@ public class SystemDiagnosticService
     private readonly IMesaRepository _mesaRepo;
     private readonly ITenantContext _tenantContext;
     private readonly DiagnosticSettings _settings;
+    private readonly ILogger<SystemDiagnosticService> _logger;
 
     public SystemDiagnosticService(
         IDiagnosticCache diagnosticCache,
@@ -23,7 +25,8 @@ public class SystemDiagnosticService
         IEncryptionService encryptionService,
         IMesaRepository mesaRepo,
         ITenantContext tenantContext,
-        IOptions<DiagnosticSettings> options)
+        IOptions<DiagnosticSettings> options,
+        ILogger<SystemDiagnosticService> logger)
     {
         _diagnosticCache = diagnosticCache;
         _mongoStorage = mongoStorage;
@@ -31,6 +34,7 @@ public class SystemDiagnosticService
         _mesaRepo = mesaRepo;
         _tenantContext = tenantContext;
         _settings = options.Value;
+        _logger = logger;
     }
 
     public record DiagnosticData(Guid MesaId, int MesaNumero, IEnumerable<object> Items, decimal Total, DateTime ActivatedAt);
@@ -70,15 +74,24 @@ public class SystemDiagnosticService
 
         await _mongoStorage.SaveEncryptedTicketAsync(tenantId, new { EncryptedPayload = encryptedData });
 
-        // Limpieza inmediata del buffer volátil
-        await _diagnosticCache.RemoveAsync($"diag:mesa:{mesaId}");
-        
-        // Restablecer estado en persistencia principal
-        var mesa = await _mesaRepo.GetWithItemsAsync(mesaId);
-        if (mesa != null)
+        // Limpieza: operaciones no críticas — si fallan, el core (MongoDB) ya persiste
+        try
         {
-            mesa.Liberar(); // Esto limpia items y estado
-            await _mesaRepo.SaveChangesAsync();
+            await _diagnosticCache.RemoveAsync($"diag:mesa:{mesaId}");
+
+            var mesa = await _mesaRepo.GetWithItemsAsync(mesaId);
+            if (mesa != null)
+            {
+                mesa.Liberar();
+                await _mesaRepo.SaveChangesAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex,
+                "Stream B: limpieza parcial tras diagnostic payment {MesaId}. " +
+                "Los datos ya están en MongoDB. Redis o mesa pueden requerir intervención manual.",
+                mesaId);
         }
 
         await _diagnosticCache.PushMetricAsync(tenantId, $"EVT:7F:{mesaId:N}");

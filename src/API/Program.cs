@@ -55,9 +55,7 @@ try
     });
 
     // Infrastructure DI (DbContext + Repos + Services)
-    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-        ?? "Data Source=hosteleria.db";
-    builder.Services.AddInfrastructure(connectionString);
+    builder.Services.AddInfrastructure(builder.Configuration);
 
     var app = builder.Build();
 

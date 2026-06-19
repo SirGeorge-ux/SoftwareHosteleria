@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using StackExchange.Redis;
 using System.Net.Http.Json;
@@ -10,10 +11,13 @@ public class RedisDiagnosticCache : IDiagnosticCache
 {
     private readonly IConnectionMultiplexer _redis;
     private readonly IDatabase _db;
+    private readonly ConcurrentQueue<(string TenantId, string Metric)> _metricBuffer = new();
+    private readonly SemaphoreSlim _drainLock = new(1, 1);
+    private const int MaxBufferSize = 10000;
 
-    public RedisDiagnosticCache(string connectionString = "localhost:6379")
+    public RedisDiagnosticCache(IConnectionMultiplexer redis)
     {
-        _redis = ConnectionMultiplexer.Connect(connectionString);
+        _redis = redis;
         _db = _redis.GetDatabase();
     }
 
@@ -41,14 +45,80 @@ public class RedisDiagnosticCache : IDiagnosticCache
 
     public async Task PushMetricAsync(string tenantId, string metric)
     {
-        // Rule III: Metrics to volatile buffer in Redis (Cifradas DEV-12)
+        // Intentar drenar métricas pendientes primero
+        await DrainBufferAsync();
+
         var listKey = $"metrics:{tenantId}";
         var payload = $"{DateTime.UtcNow:O}|{metric}";
-        var obfuscatedMetric = ObfuscatePayload(payload, tenantId); // Cipher using TenantID as key
+        var obfuscatedMetric = ObfuscatePayload(payload, tenantId);
 
-        await _db.ListRightPushAsync(listKey, obfuscatedMetric);
-        // Limpiar después de 24h para mantenerlo volátil
-        await _db.KeyExpireAsync(listKey, TimeSpan.FromHours(24));
+        try
+        {
+            await _db.ListRightPushAsync(listKey, obfuscatedMetric);
+            await _db.KeyExpireAsync(listKey, TimeSpan.FromHours(24));
+        }
+        catch (RedisException)
+        {
+            // Redis no disponible — guardar en buffer local
+            if (_metricBuffer.Count < MaxBufferSize)
+            {
+                _metricBuffer.Enqueue((tenantId, metric));
+            }
+            // Si el buffer está lleno, la métrica se pierde (evitar OOM)
+        }
+        catch (RedisTimeoutException)
+        {
+            // Timeout también es indisponibilidad
+            if (_metricBuffer.Count < MaxBufferSize)
+            {
+                _metricBuffer.Enqueue((tenantId, metric));
+            }
+        }
+        catch (Exception ex) when (ex is not RedisException and not RedisTimeoutException)
+        {
+            // Otras excepciones (ej. OOM, serialización) no deben buferearse
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Drena el buffer local de métricas hacia Redis.
+    /// Si Redis sigue caído, las métricas se reencolan y el drenaje se detiene.
+    /// Solo un hilo drena a la vez para evitar duplicados.
+    /// </summary>
+    private async Task DrainBufferAsync()
+    {
+        if (!await _drainLock.WaitAsync(0)) return; // Ya hay un drenaje en curso
+
+        try
+        {
+            while (_metricBuffer.TryDequeue(out var entry))
+            {
+                try
+                {
+                    var listKey = $"metrics:{entry.TenantId}";
+                    var payload = $"{DateTime.UtcNow:O}|{entry.Metric}";
+                    var obfuscatedMetric = ObfuscatePayload(payload, entry.TenantId);
+                    await _db.ListRightPushAsync(listKey, obfuscatedMetric);
+                    await _db.KeyExpireAsync(listKey, TimeSpan.FromHours(24));
+                }
+                catch (RedisException)
+                {
+                    // Redis sigue caído — reencolar y detener
+                    _metricBuffer.Enqueue(entry);
+                    break;
+                }
+                catch (RedisTimeoutException)
+                {
+                    _metricBuffer.Enqueue(entry);
+                    break;
+                }
+            }
+        }
+        finally
+        {
+            _drainLock.Release();
+        }
     }
 
     /// <summary>
